@@ -1,0 +1,25 @@
+{
+  "name": "sago",
+  "version": "0.1.0",
+  "description": "A small typed programming language for people who are learning to code",
+  "author": "Santiago Montironi",
+  "type": "module",
+  "bin": {
+    "sago": "dist/cli/main.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc",
+    "pretest": "npm run build && tsc -p tests",
+    "test": "vitest run",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "husky": "^9.1.7",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

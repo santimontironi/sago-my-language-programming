@@ -9,8 +9,9 @@ Los puntos marcados con **[P]** son propuestas que todavía hay que confirmar. E
 | Lenguaje | TypeScript en modo `strict` |
 | Ejecución | Node.js, versión LTS |
 | Dependencias en producción | Ninguna. El lexer y el parser se escriben a mano |
-| Tests | Vitest **[P]** |
-| Compilación | `tsc` **[P]** |
+| Tests | Vitest |
+| Compilación | `tsc` |
+| Control antes de cada commit | Husky: corre `npm test` |
 | Distribución v0.1 | npm: `npm install -g sago` |
 | Distribución posterior | Ejecutable con `bun build --compile` y script de instalación |
 
@@ -319,7 +320,7 @@ Nunca se muestra un error interno de JavaScript a quien usa Sago.
 - **Códigos de salida:** `0` correcto, `1` error en el programa, `2` comando mal usado o archivo inexistente.
 - **Consola interactiva:** conserva las variables y sus tipos entre líneas, verifica los tipos de cada entrada antes de ejecutarla, muestra el valor de las expresiones, permite escribir bloques de varias líneas y sigue funcionando después de un error. Se cierra con `Ctrl + C`.
 
-**Riesgo técnico:** `ask` necesita leer la consola de forma síncrona. Hay que probarlo temprano en Windows, tanto al ejecutar archivos como dentro de la consola interactiva.
+**Lectura de la consola:** `ask` lee de forma síncrona. Con teclado, un hilo aparte lee la consola y el programa espera, porque `readSync` rompe las tildes en Windows. Si la entrada no es una consola, se usa `readSync`. La consola interactiva usa el mismo lector. Falta probar `Ctrl + C` y la consola interactiva.
 
 ## 12. Tests
 
@@ -336,4 +337,3 @@ Nunca se muestra un error interno de JavaScript a quien usa Sago.
 2. **Comparar listas y diccionarios con `==`:** la propuesta es dejarlo afuera de la v0.1.
 3. **Funciones incluidas nuevas:** `string`, `add` y `remove`.
 4. **Límite de 1000 llamadas anidadas.**
-5. **Herramientas:** Vitest para los tests y `tsc` para compilar.

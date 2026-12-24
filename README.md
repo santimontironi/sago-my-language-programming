@@ -197,6 +197,42 @@ Error on line 15: 'PASSING' is sealed, so its value can't change.
 Tip: use 'box' instead of 'seal' if it needs to change.
 ```
 
+## Glosario
+
+Palabras que aparecen al hablar de cómo funciona Sago por dentro. No hace falta saberlas para usarlo.
+
+Todos los ejemplos parten de la misma línea: `box age = 20 + 1`.
+
+- **Token:** la unidad mínima con significado.
+  - *En criollo:* es una palabra suelta de la oración.
+  - *Ejemplo:* la línea tiene seis: `box`, `age`, `=`, `20`, `+` y `1`.
+- **Lexer:** convierte el texto en tokens.
+  - *En criollo:* es el que corta la oración en palabras. No sabe si la oración tiene sentido, solo separa.
+  - *Ejemplo:* recibe `box age = 20 + 1` y devuelve esos seis tokens.
+- **AST:** árbol que representa la estructura del programa.
+  - *En criollo:* es como el análisis sintáctico de la escuela: muestra qué es cada parte y de quién depende.
+  - *Ejemplo:*
+
+    ```
+    crear la caja "age"
+    └── suma
+        ├── 20
+        └── 1
+    ```
+
+- **Parser:** convierte los tokens en un AST.
+  - *En criollo:* es el profe de lengua: mira si la oración está bien armada y arma el árbol.
+  - *Ejemplo:* acepta `box age = 20 + 1`, pero se queja de `box = age 20`, porque las palabras están en cualquier orden.
+- **Type checker:** revisa los tipos antes de ejecutar.
+  - *En criollo:* es el que controla en la puerta: si algo no cierra, el programa ni arranca.
+  - *Ejemplo:* `20 + 1` pasa. `20 + "hola"` no, porque no se puede sumar un número y un texto.
+- **Intérprete:** recorre el AST y lo ejecuta.
+  - *En criollo:* es el cocinero: los demás prepararon la receta y él la hace.
+  - *Ejemplo:* suma `20 + 1`, le da `21` y lo guarda en la caja `age`.
+- **REPL:** consola interactiva que ejecuta línea por línea.
+  - *En criollo:* es como chatear con el lenguaje: escribís algo, te contesta y se queda esperando lo que sigue.
+  - *Ejemplo:* escribís `box age = 20 + 1`, después `age`, y te muestra `21`.
+
 ## Documentación del proyecto
 
 - [Contexto](.claude/context.md): qué es Sago, para quién y qué incluye la v0.1.
