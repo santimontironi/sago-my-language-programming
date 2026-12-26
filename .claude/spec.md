@@ -159,7 +159,7 @@ Aclaraciones:
 
 ## 6. AST
 
-Uniones discriminadas por `kind`. Todos los nodos guardan `line` y `column`.
+Uniones discriminadas por `kind`. Todos los nodos guardan `line`, `column` y `length`, para que los errores marquen el lugar exacto.
 
 ```ts
 type TypeNode =
@@ -293,18 +293,24 @@ class SagoError extends Error {
 |---|---|
 | Texto sin cerrar | `This text is missing its closing quote.` |
 | Carácter desconocido | `I don't know what '@' means here.` Si es una letra, como `ñ`, Tip: `Names can only use letters without accents, numbers and _.` |
+| Código en un orden inválido | `I expected a name here, but I found '='.` Si no hay nada más en la línea: `I expected a value here, but the line ended.` |
+| Tipo desconocido | `I don't know the type 'numer'.` Tip: `The types are number, string, bool, list of ... and dict of ...` |
 | Variable inexistente | `I can't find anything called 'nmae'.` Tip: `Did you mean 'name'?` |
 | Reasignar un `seal` | `'PASSING' is sealed, so its value can't change.` |
 | Valor que no coincide con el tipo | `'age' is a number, but this value is a string.` |
 | Mezclar tipos | `You can't add a string and a number.` |
+| Operador que necesita números | `'*' only works with numbers, but this value is a bool.` |
+| Declarar dos veces el mismo nombre | `'age' already exists.` Tip: `Write age = ... to change its value, or choose another name.` Si es un `seal`, Tip: `Choose another name.` |
 | Condición que no es `bool` | `This condition is a number, but it must be true or false.` |
 | Posición inexistente | `This list has 3 items, so position 5 doesn't exist.` |
 | Clave inexistente | `This dict has no key called "Ana".` |
 | Argumentos de más o de menos | `'passed' needs 1 value, but you gave it 2.` |
 | Función usada sin llamarla | `'passed' is a function, so it needs to be called.` Tip: `Write passed(...) to call it.` |
+| Usar el resultado de una función que no devuelve nada | `'say' doesn't give back a value.` |
+| Llamar a algo que no es una función | `'age' is not a function, so it can't be called.` |
 | División por cero | `You can't divide by zero.` |
 
-Los errores de tipos (valor que no coincide, mezcla de tipos, condición que no es `bool`, cantidad de argumentos y función usada sin llamarla) usan `stage: "types"` y aparecen antes de ejecutar.
+Los errores de tipos y de nombres (variable inexistente, nombre repetido, valor que no coincide, mezcla de tipos, operador que necesita números, condición que no es `bool`, cantidad de argumentos y función mal usada) usan `stage: "types"` y aparecen antes de ejecutar.
 
 Nunca se muestra un error interno de JavaScript a quien usa Sago.
 
@@ -318,6 +324,7 @@ Nunca se muestra un error interno de JavaScript a quien usa Sago.
 | `sago --help` | Muestra la ayuda |
 
 - **Códigos de salida:** `0` correcto, `1` error en el programa, `2` comando mal usado o archivo inexistente.
+- **Archivo inexistente:** `I can't find the file 'program.sago'.`
 - **Consola interactiva:** conserva las variables y sus tipos entre líneas, verifica los tipos de cada entrada antes de ejecutarla, muestra el valor de las expresiones, permite escribir bloques de varias líneas y sigue funcionando después de un error. Se cierra con `Ctrl + C`.
 
 **Lectura de la consola:** `ask` lee de forma síncrona. Con teclado, un hilo aparte lee la consola y el programa espera, porque `readSync` rompe las tildes en Windows. Si la entrada no es una consola, se usa `readSync`. La consola interactiva usa el mismo lector. Falta probar `Ctrl + C` y la consola interactiva.

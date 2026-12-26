@@ -1,0 +1,6 @@
+// A box can change its value. A seal can't.
+box age as number = 20 + 1
+seal days = 365
+
+say(age)
+say(age * days)
