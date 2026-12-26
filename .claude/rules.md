@@ -18,7 +18,8 @@
 
 - Los nombres dicen qué es o qué hace cada cosa, sin abreviaturas confusas.
 - Cada función hace una sola cosa.
-- Los comentarios explican el porqué, no lo que el código ya dice.
+- Cada sección de código (tipo, clase, función o constante importante) lleva arriba un comentario breve, en español, que explica para qué sirve.
+- Dentro de las funciones, solo se comenta lo que no es evidente, explicando el porqué. No se comenta línea por línea.
 - Se mantiene el estilo del código existente.
 
 ## 4. Código modular y escalable

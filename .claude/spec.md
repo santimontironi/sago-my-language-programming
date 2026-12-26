@@ -11,7 +11,6 @@ Los puntos marcados con **[P]** son propuestas que todavía hay que confirmar. E
 | Dependencias en producción | Ninguna. El lexer y el parser se escriben a mano |
 | Tests | Vitest |
 | Compilación | `tsc` |
-| Control antes de cada commit | Husky: corre `npm test` |
 | Distribución v0.1 | npm: `npm install -g sago` |
 | Distribución posterior | Ejecutable con `bun build --compile` y script de instalación |
 
