@@ -6,7 +6,7 @@ Sago es un lenguaje de programación interpretado, con sintaxis en inglés y tip
 
 - **Autor:** Santiago Montironi
 - **Extensión de archivos:** `.sago`
-- **Estado:** diseño de la v0.1
+- **Estado:** v0.1 en desarrollo: el lenguaje y la consola interactiva ya funcionan, falta publicarlo
 
 ## 2. Problema
 

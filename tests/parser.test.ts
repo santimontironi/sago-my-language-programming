@@ -17,11 +17,20 @@ function show(node: Expression): string {
     case "Variable":
       return node.name;
     case "Unary":
-      return `(-${show(node.operand)})`;
+      return `(${node.operator} ${show(node.operand)})`;
     case "Binary":
+    case "Logical":
       return `(${show(node.left)} ${node.operator} ${show(node.right)})`;
     case "Call":
       return `${node.name}(${node.args.map(show).join(", ")})`;
+    case "Index":
+      return `${show(node.target)}[${show(node.index)}]`;
+    case "ListLiteral":
+      return `[${node.items.map(show).join(", ")}]`;
+    case "DictLiteral":
+      return `{${node.entries.map(({ key, value }) => `${show(key)}: ${show(value)}`).join(", ")}}`;
+    case "Interpolation":
+      return node.parts.map((part) => (typeof part === "string" ? part : `<${show(part)}>`)).join("");
   }
 }
 
@@ -87,7 +96,10 @@ test("respects the order of operations", () => {
   expect(showSource("(2 + 3) * 4")).toBe("((2 + 3) * 4)");
   expect(showSource("10 - 4 - 3")).toBe("((10 - 4) - 3)");
   expect(showSource("8 / 4 % 3")).toBe("((8 / 4) % 3)");
-  expect(showSource("-a * --2")).toBe("((-a) * (-(-2)))");
+  expect(showSource("-a * --2")).toBe("((- a) * (- (- 2)))");
+  expect(showSource("1 + 2 < 4 == true")).toBe("(((1 + 2) < 4) == true)");
+  expect(showSource("a or b and not c == d")).toBe("(a or (b and (not (c == d))))");
+  expect(showSource("-a[0][1 + 2]")).toBe("(- a[0][(1 + 2)])");
 });
 
 test("reads calls with any number of values", () => {
@@ -97,6 +109,60 @@ test("reads calls with any number of values", () => {
 
 test("marks only the first line of an expression that takes several", () => {
   expect(parseSource("say(1 +\n  2)")).toMatchObject([{ line: 1, column: 1, length: 7 }]);
+});
+
+test("reads lists and dicts, also in several lines", () => {
+  expect(showSource("[]")).toBe("[]");
+  expect(showSource("[\n1,\n2 + 3\n]")).toBe("[1, (2 + 3)]");
+  expect(showSource("say({})")).toBe("say({})");
+  expect(showSource('say({\n// ages\n"a": 1,\n\n"b": 2\n})')).toBe("say({a: 1, b: 2})");
+  expect(parseSource('box a = {\n"a": 1,\n"b": 2\n}\nsay(a)')).toHaveLength(2);
+});
+
+test("splits a text into its parts", () => {
+  expect(showSource('"Hello {name}, {a + 1}!"')).toBe("Hello <name>, <(a + 1)>!");
+  expect(showSource(String.raw`"\\{a}\{b\}\n"`)).toBe("\\<a>{b}\n");
+  expect(parseSource('"abc"')).toMatchObject([{ expression: { kind: "Literal", value: "abc" } }]);
+});
+
+test("knows where the code inside a text is", () => {
+  expect(parseSource('1\nsay("Hi {name}")')[1]).toMatchObject({
+    expression: { args: [{ parts: ["Hi ", { kind: "Variable", line: 2, column: 10, length: 4 }] }] },
+  });
+});
+
+test("reads every statement", () => {
+  const source = `
+fn f(a as number, b as list of string) as bool {
+  return true
+}
+fn g() { return }
+if a { b() } else if c { d() } else { e() }
+while a { b() }
+for a in b { c() }
+for a in 1..n + 1 { c() }
+a = 1
+a[0]["x"] += 2
+`;
+  expect(parseSource(source)).toMatchObject([
+    {
+      kind: "FnDeclare",
+      name: "f",
+      params: [
+        { name: "a", type: { kind: "Simple" } },
+        { name: "b", type: { kind: "List" } },
+      ],
+      returns: { kind: "Simple", name: "bool" },
+      body: [{ kind: "Return", value: { kind: "Literal" } }],
+    },
+    { kind: "FnDeclare", name: "g", params: [], returns: undefined, body: [{ value: undefined }] },
+    { kind: "If", otherwise: [{ kind: "If", otherwise: [{ kind: "ExpressionStatement" }] }] },
+    { kind: "While", body: [{}] },
+    { kind: "ForIn", name: "a" },
+    { kind: "ForRange", from: { value: 1 }, to: { kind: "Binary" } },
+    { kind: "Assign", operator: undefined, target: { kind: "Variable" } },
+    { kind: "Assign", operator: "+", target: { kind: "Index" } },
+  ]);
 });
 
 test("reads one statement per line", () => {
@@ -119,6 +185,20 @@ test.each([
   ["(2 + 3", "I expected ')' here, but the line ended.", 7],
   ["say(1 2)", "I expected ')' here, but I found '2'.", 7],
   ["box a = 1 box b = 2", "I expected the end of the line here, but I found 'box'.", 11],
+  ["if a say(1)", "I expected '{' here, but I found 'say'.", 6],
+  ["if a {\nb()", "This block is missing its closing '}'.", 6],
+  ["else { a() }", "This 'else' is not next to an 'if'.", 1],
+  ["{ a() }", "I expected an instruction here, but I found '{'.", 1],
+  ["fn f(a) { }", "I expected 'as' and a type here, but I found ')'.", 7],
+  ["1 < x < 5", "You can't write one comparison right after another.", 7],
+  ["1 == x == 5", "You can't write one comparison right after another.", 8],
+  ["f() = 5", "Only a box, or a place in a list or dict, can get a new value.", 1],
+  ["say({a: 1})", "I expected a key between quotes here, but I found 'a'.", 6],
+  ['"{a +}"', "I expected a value here, but I found '}'.", 6],
+  ['"{a b}"', "I expected '}' here, but I found 'b'.", 5],
+  ['"Hi {a"', "This '{' is missing its closing '}'.", 5],
+  ['"Hi a}"', "This '}' has no '{' before it.", 6],
+  [String.raw`"a\q"`, String.raw`I don't know what '\q' means inside a text.`, 3],
 ])("explains what is wrong in %j", (source, message, column) => {
   expect(errorOf(source)).toMatchObject({ stage: "parser", message, line: 1, column });
 });

@@ -1,0 +1,3 @@
+Guess a number from 1 to 10: Too low
+Try again: Too high
+Try again: You got it! It was 7

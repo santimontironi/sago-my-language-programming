@@ -13,12 +13,13 @@ const unclosedStringPattern = /"[^\r\n]*/y;
 // Letras que Sago no acepta en los nombres, como "ñ" o "á".
 const letterPattern = /[\p{L}\p{M}]/u;
 
-// Convierte el texto de un programa en su lista de tokens.
-export function tokenize(source: string): Token[] {
+// Convierte el texto de un programa en su lista de tokens. Si el texto es una
+// parte de otro, se le indica en qué línea y columna empieza.
+export function tokenize(source: string, startLine = 1, startColumn = 1): Token[] {
   const tokens: Token[] = [];
   let position = 0;
-  let line = 1;
-  let lineStart = 0;
+  let line = startLine;
+  let lineStart = 1 - startColumn;
   let openBrackets = 0;
 
   // Devuelve el texto que coincide en la posición actual, o undefined.

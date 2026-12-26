@@ -1,6 +1,6 @@
 # Sago: especificación técnica v0.1
 
-Los puntos marcados con **[P]** son propuestas que todavía hay que confirmar. Están reunidos en la sección 13.
+Los puntos marcados con **[P]** son propuestas que todavía hay que confirmar. Hoy no queda ninguno.
 
 ## 1. Tecnologías
 
@@ -37,6 +37,9 @@ sago/
 │   ├── errors.ts        SagoError y su formato
 │   └── cli/
 │       ├── main.ts      comando sago
+│       ├── console.ts   conecta say, ask y los errores con la consola
+│       ├── input.ts     lee lo que se escribe
+│       ├── keyboard.ts  hilo que lee el teclado
 │       └── repl.ts      consola interactiva
 ├── tests/
 └── examples/            programas .sago
@@ -47,7 +50,7 @@ sago/
 ```ts
 interface SagoIO {
   write(text: string): void;
-  read(prompt: string): string;
+  read(prompt: string): string | undefined;  // undefined: no hay más entrada
 }
 ```
 
@@ -173,7 +176,7 @@ type TypeNode =
 | `Declare` (box o seal) | `Literal` |
 | `FnDeclare` | `Interpolation` |
 | `Assign` | `Variable` |
-| `If` | `Unary` |
+| `If` | `Unary` (`-` y `not`) |
 | `While` | `Binary` |
 | `ForIn` (lista o diccionario) | `Logical` (and, or) |
 | `ForRange` | `Call` |
@@ -215,14 +218,16 @@ Lo que depende del valor, y no del tipo, se sigue detectando al ejecutar: posici
 - Cada bloque `{ }` crea un scope. Un bloque interno puede reutilizar un nombre de afuera, pero no se puede declarar dos veces en el mismo scope.
 - Asignar a un nombre que no existe es un error.
 - Las listas y los diccionarios se comparten por referencia.
-- `seal` impide reasignar el nombre, pero no congela el contenido de una lista o un diccionario. **[P]**
+- `seal` no se puede cambiar de ninguna forma: ni reasignar el nombre, ni modificar el contenido de una lista o un diccionario.
+- Al declararlo, un `seal` guarda su propia copia. Así, la caja de donde salió el valor se puede seguir modificando sin afectarlo.
+- El contenido sigue sellado aunque se use con otro nombre, como un parámetro. Si el nombre es el del `seal`, el error aparece antes de ejecutar. Si es otro, al ejecutar.
 
 ### Operadores
 
 - `+` suma dos números o une dos textos. Cualquier otra mezcla es un error que sugiere usar `"{variable}"` o `number(...)`.
 - `-` `*` `/` `%` y `<` `<=` `>` `>=` aceptan solo números.
 - `7 / 2` da `3.5`. Dividir por cero, con `/` o `%`, es un error.
-- `==` y `!=` comparan dos números, dos textos o dos `bool`. Comparar tipos distintos, listas o diccionarios es un error. **[P]**
+- `==` y `!=` comparan dos números, dos textos o dos `bool`. Comparar tipos distintos, listas o diccionarios es un error.
 - `and`, `or` y `not` aceptan solo `bool`. `and` y `or` no evalúan el lado derecho si no hace falta.
 
 ### Condiciones y bucles
@@ -231,6 +236,7 @@ Lo que depende del valor, y no del tipo, se sigue detectando al ejecutar: posici
 - `for x in 1..3` incluye los dos extremos, que deben ser enteros. Si el inicio es mayor que el final, no se ejecuta ninguna vuelta.
 - `for` sobre una lista da sus valores. Sobre un diccionario, sus claves.
 - La variable del `for` es nueva en cada vuelta.
+- `for` recorre los valores que había al empezar, aunque adentro se agreguen o quiten.
 
 ### Listas y diccionarios
 
@@ -240,18 +246,19 @@ Lo que depende del valor, y no del tipo, se sigue detectando al ejecutar: posici
 ### Funciones
 
 - Solo se declaran y se llaman. No se pueden guardar en una variable, pasar como argumento, devolver ni reasignar. Usar su nombre sin `( )` es un error.
-- Se tienen que declarar antes de la línea que las ejecuta.
+- Se tienen que declarar antes de la línea que las ejecuta. Una función puede llamar a otra que está más abajo, si al ejecutarse ya está declarada.
 - Pueden usar las variables del lugar donde se declararon.
 - La cantidad de argumentos tiene que coincidir con la de parámetros.
 - Los parámetros se comportan como `box`.
 - Una función sin `return` no devuelve ningún valor. Usar su resultado es un error.
 - `return` fuera de una función es un error.
-- Límite de 1000 llamadas anidadas, para mostrar un error claro en lugar de cortar el intérprete. **[P]**
+- Límite de 1000 llamadas anidadas, para mostrar un error claro en lugar de cortar el intérprete. El comando inicia Node con `--stack-size=3900` para que entren.
 
 ### Texto con variables
 
 - `"Hello {name}"` acepta cualquier expresión que no contenga comillas dobles ni llaves.
 - El valor se convierte a texto igual que con `say`.
+- Las listas y los diccionarios se muestran como se escriben: `[1, 2]`, `{"Ana": 9}`. Los textos que tienen adentro llevan comillas.
 
 ## 9. Funciones incluidas
 
@@ -260,11 +267,11 @@ Lo que depende del valor, y no del tipo, se sigue detectando al ejecutar: posici
 | `say(value)` | Muestra un valor y salta de línea |
 | `ask(message)` | Muestra un mensaje y devuelve lo escrito, siempre como `string` |
 | `number(value)` | Convierte texto a número. Si no se puede, da error |
-| `string(value)` | Convierte cualquier valor a texto **[P]** |
+| `string(value)` | Convierte cualquier valor a texto |
 | `len(value)` | Cantidad de elementos de una lista o diccionario, o de caracteres de un texto |
 | `has(dict, key)` | Dice si la clave existe |
-| `add(list, value)` | Agrega un valor al final de la lista **[P]** |
-| `remove(target, key)` | Quita una posición de una lista o una clave de un diccionario **[P]** |
+| `add(list, value)` | Agrega un valor al final de la lista |
+| `remove(target, key)` | Quita una posición de una lista o una clave de un diccionario |
 
 ## 10. Errores
 
@@ -302,13 +309,48 @@ class SagoError extends Error {
 | Operador que necesita números | `'*' only works with numbers, but this value is a bool.` |
 | Declarar dos veces el mismo nombre | `'age' already exists.` Tip: `Write age = ... to change its value, or choose another name.` Si es un `seal`, Tip: `Choose another name.` |
 | Condición que no es `bool` | `This condition is a number, but it must be true or false.` |
-| Posición inexistente | `This list has 3 items, so position 5 doesn't exist.` |
-| Clave inexistente | `This dict has no key called "Ana".` |
+| Posición inexistente | `This list has 3 items, so position 5 doesn't exist.` Tip: `Positions start at 0, so the last one is 2.` |
+| Clave inexistente | `This dict has no key called "Ana".` Tip: `Use has(...) to check if a key exists.` |
 | Argumentos de más o de menos | `'passed' needs 1 value, but you gave it 2.` |
 | Función usada sin llamarla | `'passed' is a function, so it needs to be called.` Tip: `Write passed(...) to call it.` |
 | Usar el resultado de una función que no devuelve nada | `'say' doesn't give back a value.` |
 | Llamar a algo que no es una función | `'age' is not a function, so it can't be called.` |
 | División por cero | `You can't divide by zero.` |
+
+Mensajes para casos menos frecuentes:
+
+| Etapa | Caso | Mensaje |
+|---|---|---|
+| Parser | Escape desconocido | `I don't know what '\q' means inside a text.` Tip: `Write '\\' if you want to show a backslash.` |
+| Parser | Llave sin cerrar en un texto | `This '{' is missing its closing '}'.` Tip: `Write '\{' if you want to show the brace.` |
+| Parser | Llave de más en un texto | `This '}' has no '{' before it.` Tip: `Write '\}' if you want to show the brace.` |
+| Parser | Bloque sin cerrar | `This block is missing its closing '}'.` |
+| Parser | `else` suelto | `This 'else' is not next to an 'if'.` Tip: `Write 'else' on the same line as the '}' that closes the 'if'.` |
+| Parser | Comparaciones encadenadas | `You can't write one comparison right after another.` Tip: `Use 'and' to join them, like 1 < x and x < 5.` |
+| Parser | Asignar a algo que no es una caja | `Only a box, or a place in a list or dict, can get a new value.` |
+| Tipos | Modificar el contenido de un `seal` | `'grades' is sealed, so its content can't change.` |
+| Tipos | Comparar tipos distintos | `You can't compare a number and a string.` |
+| Tipos | Comparar listas o diccionarios | `'==' can't compare lists or dicts.` |
+| Tipos | `and`, `or` o `not` sin `bool` | `'and' only works with true or false, but this value is a number.` |
+| Tipos | Lista o diccionario con tipos mezclados | `All the values of a list must have the same type: the first is a number, but this one is a bool.` |
+| Tipos | Lista o diccionario vacío sin tipo | `This list is empty, so I can't tell its type.` Tip: `Write the type, like box name as list of string = []` |
+| Tipos | Guardar un valor de otro tipo en una lista | `This is a list of number, so it can't hold a bool.` |
+| Tipos | Usar `[ ]` con otro tipo | `[ ] only works with lists and dicts, but this value is a string.` |
+| Tipos | Posición que no es `number` | `A list position must be a number, but this value is a string.` |
+| Tipos | Clave que no es `string` | `A dict key must be a string, but this value is a number.` |
+| Tipos | `for` con otro tipo | `'for' needs a list, a dict or a range, but this value is a number.` |
+| Tipos | Argumento de otro tipo | `'number' needs a string here, but this value is a number.` |
+| Tipos | `return` fuera de una función | `'return' only works inside a function.` |
+| Tipos | `return` de otro tipo | `'f' must give back a number, but this value is a bool.` |
+| Tipos | `return` sin valor | `'f' must give back a number, but this 'return' has no value.` |
+| Tipos | Función que puede terminar sin `return` | `'f' must give back a number, but it can end without a 'return'.` |
+| Tipos | `return` con valor en una función sin tipo | `'f' doesn't say what type it gives back, so it can't return a value.` Tip: `Write 'as number' after its ')'.` |
+| Ejecución | Modificar algo sellado con otro nombre | `This list is sealed, so its content can't change.` |
+| Ejecución | Rango con decimales | `A range needs whole numbers, but this value is 2.5.` |
+| Ejecución | Texto que no es un número | `I can't turn "abc" into a number.` |
+| Ejecución | Función llamada antes de declararla | `'f' is called before the line that declares it.` Tip: `Move 'fn f' above this line.` |
+| Ejecución | Demasiadas llamadas anidadas | `There are too many calls inside other calls.` Tip: `Check that 'f' stops calling itself at some point.` |
+| Ejecución | `ask` sin más entrada | `I was waiting for an answer, but there is nothing to read.` |
 
 Los errores de tipos y de nombres (variable inexistente, nombre repetido, valor que no coincide, mezcla de tipos, operador que necesita números, condición que no es `bool`, cantidad de argumentos y función mal usada) usan `stage: "types"` y aparecen antes de ejecutar.
 
@@ -325,9 +367,11 @@ Nunca se muestra un error interno de JavaScript a quien usa Sago.
 
 - **Códigos de salida:** `0` correcto, `1` error en el programa, `2` comando mal usado o archivo inexistente.
 - **Archivo inexistente:** `I can't find the file 'program.sago'.`
-- **Consola interactiva:** conserva las variables y sus tipos entre líneas, verifica los tipos de cada entrada antes de ejecutarla, muestra el valor de las expresiones, permite escribir bloques de varias líneas y sigue funcionando después de un error. Se cierra con `Ctrl + C`.
+- **Opción desconocida:** `I don't know the option '--hlep'. Write sago --help to see what you can do.`
+- **Falla del propio Sago:** `Something went wrong inside Sago. It's not a mistake in your program.`
+- **Consola interactiva:** conserva las variables y sus tipos entre líneas, verifica los tipos de cada entrada antes de ejecutarla, muestra el valor de las expresiones (los textos, con comillas), permite escribir bloques de varias líneas y sigue funcionando después de un error. Se cierra con `Ctrl + C`. Empieza con `Sago 0.1.0. Press Ctrl + C to exit.`, y muestra `> ` para escribir y `... ` cuando falta cerrar una `{`, `(` o `[`. Una declaración que falla no deja el nombre creado.
 
-**Lectura de la consola:** `ask` lee de forma síncrona. Con teclado, un hilo aparte lee la consola y el programa espera, porque `readSync` rompe las tildes en Windows. Si la entrada no es una consola, se usa `readSync`. La consola interactiva usa el mismo lector. Falta probar `Ctrl + C` y la consola interactiva.
+**Lectura de la consola:** `ask` lee de forma síncrona. Con teclado, un hilo aparte lee la consola y el programa espera, porque `readSync` rompe las tildes en Windows. Si la entrada no es una consola, se usa `readSync`. La consola interactiva usa el mismo lector.
 
 ## 12. Tests
 
@@ -337,10 +381,3 @@ Nunca se muestra un error interno de JavaScript a quien usa Sago.
 - **Intérprete:** scopes, acceso a variables de afuera, recursión y cada función incluida.
 - **Errores:** mensaje, línea y columna de cada caso de la sección 10.
 - **Completos:** cada archivo de `examples/` se ejecuta y se compara con su salida esperada.
-
-## 13. Decisiones por confirmar
-
-1. **`seal` con listas:** ¿solo impide reasignar el nombre, o también modificar el contenido? La propuesta es solo el nombre, que es más simple.
-2. **Comparar listas y diccionarios con `==`:** la propuesta es dejarlo afuera de la v0.1.
-3. **Funciones incluidas nuevas:** `string`, `add` y `remove`.
-4. **Límite de 1000 llamadas anidadas.**

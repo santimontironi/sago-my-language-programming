@@ -1,0 +1,13 @@
+seal SECRET = 7
+box guess = number(ask("Guess a number from 1 to 10: "))
+
+while guess != SECRET {
+  if guess < SECRET {
+    say("Too low")
+  } else {
+    say("Too high")
+  }
+  guess = number(ask("Try again: "))
+}
+
+say("You got it! It was {SECRET}")

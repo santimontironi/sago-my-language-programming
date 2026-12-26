@@ -1,0 +1,68 @@
+// A tour of everything Sago can do.
+
+// Texts
+box name = "Ana"
+say("Hello {name}, next year you will be {20 + 1}")
+say("Two" + " " + "words")
+
+// Boxes can change
+box points = 10
+points += 5
+points = points * 2
+say("Points: {points}")
+
+// Conditions
+if points > 50 {
+  say("Excellent")
+} else if points >= 30 and not (points == 31) {
+  say("Good")
+} else {
+  say("Keep practicing")
+}
+
+// Loops
+box countdown = 3
+while countdown > 0 {
+  say(countdown)
+  countdown -= 1
+}
+
+for number in 1..2 {
+  say("Lap {number}")
+}
+
+// Lists
+box fruits as list of string = ["apple", "pear"]
+add(fruits, "grape")
+remove(fruits, 0)
+say(fruits)
+say("There are {len(fruits)} fruits, and the first is {fruits[0]}")
+
+// Dicts
+box ages as dict of number = {
+  "Ana": 30,
+  "Luis": 25
+}
+ages["Eva"] = 41
+if has(ages, "Eva") {
+  say(ages)
+}
+
+// Functions
+fn factorial(value as number) as number {
+  if value <= 1 {
+    return 1
+  }
+  return value * factorial(value - 1)
+}
+
+fn greet(person as string) {
+  say("Hi {person}!")
+}
+
+say(factorial(5))
+greet("Luis")
+
+// From text to number, and back
+say(number("20") + 1)
+say(string(20) + "1")

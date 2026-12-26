@@ -13,11 +13,26 @@
   "scripts": {
     "build": "tsc",
     "pretest": "npm run build && tsc -p tests",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepublishOnly": "npm test"
   },
   "devDependencies": {
     "@types/node": "^22.20.8",
     "typescript": "^7.1.2",
     "vitest": "^5.1.2"
-  }
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/santimontironi/sago-my-language-programming.git"
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "programming-language",
+    "interpreter",
+    "beginners",
+    "education"
+  ]
 }

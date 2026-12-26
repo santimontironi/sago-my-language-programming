@@ -1,0 +1,14 @@
+seal PASSING as number = 6
+box grades as dict of number = {"Ana": 9, "Luis": 4}
+
+fn passed(grade as number) as bool {
+  return grade >= PASSING
+}
+
+for name in grades {
+  if passed(grades[name]) {
+    say("{name} passed")
+  } else {
+    say("{name} needs more practice")
+  }
+}

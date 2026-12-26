@@ -21,6 +21,15 @@ test.each([
   "seal ready as bool = true\nsay(ready)",
   "box a = 1\nbox b as number = -a * 2 % 3",
   "2 + 3",
+  'box a = "x"\na += "y"\nsay("{a}{1}{[true]}")',
+  'box a as list of string = []\nadd(a, "x")\na = []\na[0] = "y"',
+  'box a as dict of list of number = {}\na["x"] = []\na = {"y": [], "z": [1]}',
+  "fn f(a as list of number) { }\nf([])",
+  "fn f(a as number) as number {\nif a > 1 { return 1 } else { return 2 }\n}\nsay(f(1))",
+  "box a = 1\nif true { box a = true\na = false }\na = 2",
+  "for a in [1] { a += 1 }\nfor a in 1..2 { a += 1 }",
+  'for key in {"x": 1} { say(key + "!") }',
+  "seal a = [1]\nfn show(list_to_show as list of number) { say(list_to_show[0]) }\nshow(a)",
 ])("accepts %j", (source) => {
   expect(check(source)).toBeUndefined();
 });
@@ -35,6 +44,35 @@ test.each([
   ["say()", "'say' needs 1 value, but you gave it 0.", 1, 5],
   ["say(1, 2)", "'say' needs 1 value, but you gave it 2.", 1, 9],
   ["box a = say(1)", "'say' doesn't give back a value.", 9, 6],
+  ['1 + "a"', "You can't add a number and a string.", 1, 7],
+  ["true + true", "You can't add a bool and a bool.", 1, 11],
+  ['1 == "a"', "You can't compare a number and a string.", 1, 8],
+  ["[1] == [1]", "'==' can't compare lists or dicts.", 1, 10],
+  ['"a" < "b"', "'<' only works with numbers, but this value is a string.", 1, 3],
+  ["1 and true", "'and' only works with true or false, but this value is a number.", 1, 1],
+  ["not 1", "'not' only works with true or false, but this value is a number.", 5, 1],
+  ["if 1 { }", "This condition is a number, but it must be true or false.", 4, 1],
+  ["while 1 { }", "This condition is a number, but it must be true or false.", 7, 1],
+  ["for a in 5 { }", "'for' needs a list, a dict or a range, but this value is a number.", 10, 1],
+  ["for a in 1..true { }", "'..' only works with numbers, but this value is a bool.", 13, 4],
+  ["box a = []", "This list is empty, so I can't tell its type.", 9, 2],
+  ["box a = {}", "This dict is empty, so I can't tell its type.", 9, 2],
+  ["[1, true]", "All the values of a list must have the same type: the first is a number, but this one is a bool.", 5, 4],
+  ['[1]["a"]', "A list position must be a number, but this value is a string.", 5, 3],
+  ['say({"a": 1}[0])', "A dict key must be a string, but this value is a number.", 14, 1],
+  ['"abc"[0]', "[ ] only works with lists and dicts, but this value is a string.", 1, 5],
+  ["return 1", "'return' only works inside a function.", 1, 8],
+  ["fn f() as number { }", "'f' must give back a number, but it can end without a 'return'.", 1, 16],
+  ["fn f() as number { return }", "'f' must give back a number, but this 'return' has no value.", 20, 6],
+  ["fn f() as number { return true }", "'f' must give back a number, but this value is a bool.", 27, 4],
+  ["fn f() { return 1 }", "'f' doesn't say what type it gives back, so it can't return a value.", 10, 8],
+  ["fn f(a as number, a as number) { }", "'a' already exists.", 19, 11],
+  ["number(1)", "'number' needs a string here, but this value is a number.", 8, 1],
+  ["len(1)", "'len' needs a list, a dict or a string here, but this value is a number.", 5, 1],
+  ['has([1], "a")', "'has' needs a dict here, but this value is a list of number.", 5, 3],
+  ['add([1], "a")', "'add' needs a number here, but this value is a string.", 10, 3],
+  ['remove("a", 0)', "'remove' needs a list or a dict here, but this value is a string.", 8, 3],
+  ['"{1 + true}"', "You can't add a number and a bool.", 3, 8],
   ["shout(1)", "I can't find anything called 'shout'.", 1, 5],
 ])("rejects %j", (source, message, column, length) => {
   expect(check(source)).toMatchObject({ stage: "types", message, line: 1, column, length });
@@ -44,6 +82,36 @@ test("remembers the type of each box", () => {
   expect(check("box ready = true\nsay(ready + 1)")).toMatchObject({
     message: "You can't add a bool and a number.", line: 2,
   });
+});
+
+test.each([
+  ["box a = 1\na = true", "'a' is a number, but this value is a bool."],
+  ["box a = [1]\na[0] = true", "This is a list of number, so it can't hold a bool."],
+  ["b = 1", "I can't find anything called 'b'."],
+  ["fn f() { }\nf = 1", "'f' is a function, so it needs to be called."],
+  ["fn f() { }\nf(1)", "'f' needs no values, but you gave it 1."],
+  ["fn f(a as number) { }\nf(true)", "'f' needs a number here, but this value is a bool."],
+  ["fn f() { }\nbox a = f()", "'f' doesn't give back a value."],
+  ["fn f() { }\nfn f() { }", "'f' already exists."],
+  ["if true { box a = 1 }\nsay(a)", "I can't find anything called 'a'."],
+  ["for a in 1..2 { }\nsay(a)", "I can't find anything called 'a'."],
+  ["fn f() { say(a) }\nbox a = 1", "I can't find anything called 'a'."],
+])("rejects the program %j", (source, message) => {
+  expect(check(source)?.message).toBe(message);
+});
+
+test("a seal can't change its value or its content", () => {
+  const tip = "use 'box' instead of 'seal' if it needs to change.";
+  for (const change of ["a = [2]", "a += [2]"]) {
+    expect(check(`seal a = [1]\n${change}`)).toMatchObject({
+      message: "'a' is sealed, so its value can't change.", line: 2, column: 1, length: 1, tip,
+    });
+  }
+  for (const change of ["a[0] = 2", "a[0] += 2", "add(a, 2)", "remove(a, 0)"]) {
+    expect(check(`seal a = [1]\n${change}`)).toMatchObject({
+      message: "'a' is sealed, so its content can't change.", line: 2, tip,
+    });
+  }
 });
 
 test("does not declare the same name twice", () => {

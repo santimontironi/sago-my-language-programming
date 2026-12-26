@@ -1,0 +1,16 @@
+Hello Ana, next year you will be 21
+Two words
+Points: 30
+Good
+3
+2
+1
+Lap 1
+Lap 2
+["pear", "grape"]
+There are 2 fruits, and the first is pear
+{"Ana": 30, "Luis": 25, "Eva": 41}
+120
+Hi Luis!
+21
+201
