@@ -17,11 +17,11 @@ export const symbols = [
 export type TokenType =
   | "Number"
   | "String"
-  | "Identifier"
-  | (typeof keywords)[number]
-  | (typeof symbols)[number]
-  | "Newline"
-  | "EndOfFile";
+  | "Identifier" // Nombre de variable, función o tipo definido por la persona.
+  | (typeof keywords)[number] // Palabra reservada
+  | (typeof symbols)[number] // Símbolo
+  | "Newline" // Salto de línea
+  | "EndOfFile"; // Fin de la linea
 
 // Unidad mínima del código: qué es, cómo está escrita y dónde empieza.
 // Línea y columna empiezan en 1.

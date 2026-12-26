@@ -98,7 +98,7 @@ Cada token guarda `type`, `text`, `line` y `column`. Línea y columna empiezan e
 
 - **Nombres:** letras sin tilde, números y `_`. No pueden empezar con un número. Distinguen mayúsculas de minúsculas.
 - **Números:** enteros o decimales, como `20` o `3.5`. Un punto forma parte del número solo si lo sigue un dígito, para que `1..3` se lea como rango.
-- **Textos:** entre comillas dobles y en una sola línea. Escapes: `\n` `\t` `\"` `\\` `\{` `\}`.
+- **Textos:** entre comillas dobles y en una sola línea. Escapes: `\n` `\t` `\"` `\\` `\{` `\}`. El lexer guarda el texto tal como está escrito, con sus comillas. El parser resuelve los escapes y las variables.
 - **Comentarios:** `//` hasta el final de la línea.
 - **Saltos de línea:** terminan una instrucción. Varios seguidos cuentan como uno. Dentro de `( )` y `[ ]` se ignoran en el lexer. Dentro de un diccionario los ignora el parser, porque el lexer no distingue sus llaves de las de un bloque.
 - `say`, `ask`, `number`, `string`, `bool`, `list` y `dict` **no** son palabras clave: el lexer los lee como `Identifier`.
@@ -292,6 +292,7 @@ class SagoError extends Error {
 | Caso | Mensaje |
 |---|---|
 | Texto sin cerrar | `This text is missing its closing quote.` |
+| Carácter desconocido | `I don't know what '@' means here.` Si es una letra, como `ñ`, Tip: `Names can only use letters without accents, numbers and _.` |
 | Variable inexistente | `I can't find anything called 'nmae'.` Tip: `Did you mean 'name'?` |
 | Reasignar un `seal` | `'PASSING' is sealed, so its value can't change.` |
 | Valor que no coincide con el tipo | `'age' is a number, but this value is a string.` |
