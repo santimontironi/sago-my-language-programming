@@ -233,6 +233,117 @@ Todos los ejemplos parten de la misma línea: `box age = 20 + 1`.
   - *En criollo:* es como chatear con el lenguaje: escribís algo, te contesta y se queda esperando lo que sigue.
   - *Ejemplo:* escribís `box age = 20 + 1`, después `age`, y te muestra `21`.
 
+## Archivos de `src`
+
+Están en el orden en que participan cuando se ejecuta un programa. Los ejemplos también parten de `box age = 20 + 1`.
+
+- **`cli/main.ts`:** el comando `sago`. Lee el archivo, lo pasa por todas las etapas y muestra el resultado o el error.
+  - *En criollo:* es el encargado: no hace el trabajo, pero llama a cada uno cuando le toca.
+  - *Ejemplo:* con `sago program.sago`, llama al lexer, al parser, al type checker y al intérprete, en ese orden.
+- **`token.ts`:** define qué tokens existen: palabras clave, símbolos y la forma de cada token.
+  - *En criollo:* es el diccionario: dice qué palabras hay, pero no lee nada.
+  - *Ejemplo:* ahí figura que `box` es una palabra clave y que `+` es un símbolo.
+- **`lexer.ts`:** convierte el texto en una lista de tokens.
+  - *En criollo:* es el que corta la oración en palabras.
+  - *Ejemplo:* recibe la línea y devuelve `box`, `age`, `=`, `20`, `+` y `1`, cada uno con su línea y su columna. Al final agrega un token que marca el fin del programa.
+- **`ast.ts`:** define qué nodos puede tener el árbol y qué datos guarda cada uno.
+  - *En criollo:* es el formulario en blanco que después completa el parser.
+  - *Ejemplo:* dice que crear una caja lleva un nombre, si está sellada, un tipo opcional y un valor.
+- **`parser.ts`:** convierte los tokens en el AST y revisa que estén en un orden válido.
+  - *En criollo:* es el que completa el formulario con lo que dice el programa.
+  - *Ejemplo:* arma "crear la caja `age`" con la suma de `20` y `1` adentro. Con `box = 20` avisa que falta el nombre.
+- **`checker.ts`:** el type checker. Revisa los tipos y los nombres antes de ejecutar.
+  - *En criollo:* es el que controla en la puerta: si algo no cierra, el programa ni arranca.
+  - *Ejemplo:* sabe que `20 + 1` da un `number`, sin calcular cuánto. Si después escribís `aeg` en lugar de `age`, te pregunta si quisiste decir `age`.
+- **`interpreter.ts`:** recorre el AST y lo ejecuta.
+  - *En criollo:* es el cocinero: los demás prepararon la receta y él la hace.
+  - *Ejemplo:* suma `20 + 1` y guarda `21` en la caja `age`.
+- **`builtins.ts`:** las funciones que ya vienen con Sago. Por ahora, solo `say`.
+  - *En criollo:* son los electrodomésticos que ya vienen con la cocina: se usan sin tener que armarlos.
+  - *Ejemplo:* `say(age)` muestra `21`.
+- **`values.ts`:** define qué valores existen mientras el programa se ejecuta y cómo se convierten en texto.
+  - *En criollo:* dice qué se puede guardar en una caja y cómo se ve al mostrarlo.
+  - *Ejemplo:* el `21` guardado en `age` es un número, y para mostrarlo se convierte en el texto `21`.
+- **`errors.ts`:** define `SagoError`, el error que usan todas las etapas, y cómo se muestra.
+  - *En criollo:* es la ficha del problema: qué pasó, dónde y cómo arreglarlo.
+  - *Ejemplo:* con `box age = 20 / 0`, marca `20 / 0` y explica que no se puede dividir por cero.
+
+## Tests
+
+Se ejecutan con `npm test`, que antes compila el proyecto. Hay un archivo por cada parte.
+
+### `errors.test.ts`
+
+| Test | Qué comprueba |
+|---|---|
+| `shows the code line, the mark, the cause and the tip` | El error se muestra con sus cuatro partes |
+| `aligns the mark after tabs and leaves out a missing tip` | La marca `^` queda alineada si la línea empieza con un tab, y no aparece `Tip` si no hay sugerencia |
+
+### `lexer.test.ts`
+
+| Test | Qué comprueba |
+|---|---|
+| `splits a declaration into tokens` | `box age = 20 + 1` da los tokens exactos, con su línea y su columna |
+| `recognizes every keyword and symbol` | Reconoce todas las palabras clave y todos los símbolos |
+| `does not need spaces between tokens` | `a>=1==b` se corta bien sin espacios |
+| `reads built-in names and names that contain a keyword as identifiers` | `say`, `boxes` y `Box` son nombres, no palabras clave |
+| `tells decimals and ranges apart` | `1.5` es un número y `1..3` es un rango |
+| `keeps strings exactly as they are written` | Los textos se guardan tal como están escritos |
+| `ignores comments` | Los comentarios no generan tokens |
+| `joins repeated newlines and keeps the positions right` | Varios saltos de línea cuentan como uno, sin perder el número de línea |
+| `ignores newlines inside ( ) and [ ], but not inside { }` | Los saltos de línea se ignoran solo dentro de `( )` y `[ ]` |
+| `reports a string without its closing quote` | Avisa si falta la comilla de cierre |
+| `reports an unknown character` | Avisa si hay un carácter que Sago no conoce, como `@` |
+| `explains which letters a name can use` | Con `año`, explica qué letras se pueden usar |
+
+### `parser.test.ts`
+
+| Test | Qué comprueba |
+|---|---|
+| `builds the tree of a declaration` | `box age = 20 + 1` arma el árbol exacto |
+| `tells seal and box apart` | Una caja creada con `seal` queda marcada como sellada |
+| `reads every type` | Lee todos los tipos, incluso uno dentro de otro, como `dict of list of number` |
+| `respects the order of operations` | En `2 + 3 * 4` la multiplicación va primero, y los paréntesis cambian el orden |
+| `reads calls with any number of values` | Lee llamadas sin valores, con varios y una dentro de otra |
+| `marks only the first line of an expression that takes several` | Si una expresión ocupa varias líneas, el error marca solo la primera |
+| `reads one statement per line` | Separa las instrucciones por línea e ignora las líneas vacías |
+| `explains what is wrong in ...` | Once programas mal escritos, cada uno con su mensaje y su columna |
+| `reports an unknown type` | Con `numer`, avisa que el tipo no existe y muestra los que hay |
+
+### `checker.test.ts`
+
+| Test | Qué comprueba |
+|---|---|
+| `accepts ...` | Cuatro programas correctos pasan sin errores |
+| `rejects ...` | Diez programas con errores de tipos, de nombres o de llamadas, cada uno con su mensaje y su lugar |
+| `remembers the type of each box` | El tipo de una caja se recuerda en las líneas siguientes |
+| `does not declare the same name twice` | No se puede crear dos veces la misma caja, y la sugerencia cambia si es un `seal` |
+| `tells boxes and functions apart` | No se puede usar `say` como una caja ni llamar a una caja como si fuera una función |
+| `suggests a similar name for ...` | Con seis errores de tipeo, como `nmae`, sugiere el nombre correcto |
+| `does not suggest names that are not similar` | Si no hay un nombre parecido, no sugiere nada |
+
+### `interpreter.test.ts`
+
+| Test | Qué comprueba |
+|---|---|
+| `creates a box and says its value` | `box age = 20 + 1` y `say(age)` muestran `21` |
+| `uses boxes and seals inside other values` | Una caja se puede usar para calcular el valor de otra |
+| `solves ...` | Siete cuentas dan el resultado correcto |
+| `does not divide by zero in ...` | Dividir por cero, con `/` o con `%`, es un error que marca la cuenta completa |
+| `stops at the first error` | Se muestra lo anterior al error y nada de lo que sigue |
+
+### `cli.test.ts`
+
+Prueba el comando `sago` ya compilado, como lo usaría una persona.
+
+| Test | Qué comprueba |
+|---|---|
+| `sago --version shows the package version` | Muestra la versión que figura en `package.json` |
+| `runs an example` | `examples/boxes.sago` da el resultado esperado |
+| `a type error stops the program before it runs` | Con un error de tipos no se ejecuta nada, ni siquiera las líneas anteriores |
+| `a runtime error keeps what was already shown` | Con un error al ejecutar, queda en pantalla lo que ya se había mostrado |
+| `reports a file that does not exist` | Avisa si el archivo no existe |
+
 ## Documentación del proyecto
 
 - [Contexto](.claude/context.md): qué es Sago, para quién y qué incluye la v0.1.
