@@ -1,0 +1,81 @@
+{
+  "name": "Sago",
+  "scopeName": "source.sago",
+  "patterns": [
+    { "include": "#comment" },
+    { "include": "#string" },
+    { "include": "#code" }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.double-slash.sago",
+      "match": "//.*$"
+    },
+    "string": {
+      "name": "string.quoted.double.sago",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        { "name": "constant.character.escape.sago", "match": "\\\\[nt\"\\\\{}]" },
+        { "name": "invalid.illegal.escape.sago", "match": "\\\\." },
+        { "include": "#interpolation" }
+      ]
+    },
+    "interpolation": {
+      "name": "meta.embedded.sago",
+      "begin": "\\{",
+      "end": "\\}|(?=\")|$",
+      "beginCaptures": { "0": { "name": "punctuation.section.embedded.sago" } },
+      "endCaptures": { "0": { "name": "punctuation.section.embedded.sago" } },
+      "patterns": [{ "include": "#code" }]
+    },
+    "code": {
+      "patterns": [
+        {
+          "comment": "box age",
+          "match": "\\b(box)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.sago" },
+            "2": { "name": "variable.other.sago" }
+          }
+        },
+        {
+          "comment": "seal PASSING",
+          "match": "\\b(seal)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.sago" },
+            "2": { "name": "variable.other.constant.sago" }
+          }
+        },
+        {
+          "comment": "fn double",
+          "match": "\\b(fn)\\s+([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": { "name": "storage.type.function.sago" },
+            "2": { "name": "entity.name.function.sago" }
+          }
+        },
+        {
+          "comment": "as number, of string",
+          "match": "\\b(as|of)\\s+(number|string|bool|list|dict)\\b",
+          "captures": {
+            "1": { "name": "keyword.other.sago" },
+            "2": { "name": "support.type.sago" }
+          }
+        },
+        { "name": "storage.type.sago", "match": "\\b(box|seal|fn)\\b" },
+        { "name": "keyword.control.sago", "match": "\\b(if|else|while|for|in|return)\\b" },
+        { "name": "keyword.other.sago", "match": "\\b(as|of|and|or|not)\\b" },
+        { "name": "constant.language.sago", "match": "\\b(true|false)\\b" },
+        { "name": "constant.numeric.sago", "match": "\\b\\d+(\\.\\d+)?\\b" },
+        {
+          "name": "support.function.sago",
+          "match": "\\b(say|ask|number|string|len|has|add|remove)\\b(?=\\s*\\()"
+        },
+        { "name": "entity.name.function.sago", "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()" },
+        { "name": "variable.other.sago", "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b" },
+        { "name": "keyword.operator.sago", "match": "\\.\\.|[-+*/%=!<>]=?" }
+      ]
+    }
+  }
+}

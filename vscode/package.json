@@ -1,0 +1,36 @@
+{
+  "name": "sago",
+  "displayName": "Sago",
+  "description": "Colors and editing help for the Sago programming language",
+  "version": "0.1.0",
+  "publisher": "santimontironi",
+  "license": "MIT",
+  "icon": "icons/sago.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/santimontironi/sago-my-language-programming.git",
+    "directory": "vscode"
+  },
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": ["Programming Languages"],
+  "contributes": {
+    "languages": [
+      {
+        "id": "sago",
+        "aliases": ["Sago"],
+        "extensions": [".sago"],
+        "configuration": "./language-configuration.json",
+        "icon": { "light": "./icons/sago.svg", "dark": "./icons/sago.svg" }
+      }
+    ],
+    "grammars": [
+      {
+        "language": "sago",
+        "scopeName": "source.sago",
+        "path": "./syntaxes/sago.tmLanguage.json"
+      }
+    ]
+  }
+}

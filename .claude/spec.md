@@ -42,7 +42,8 @@ sago/
 │       ├── keyboard.ts  hilo que lee el teclado
 │       └── repl.ts      consola interactiva
 ├── tests/
-└── examples/            programas .sago
+├── examples/            programas .sago
+└── vscode/              extensión de VS Code: colores para los archivos .sago
 ```
 
 **Regla de dependencias:** todo lo que está fuera de `cli/` no usa Node directamente. La entrada y la salida se reciben por una interfaz, para poder testear sin consola y reutilizar el núcleo en un playground web:

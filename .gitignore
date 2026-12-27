@@ -1,3 +1,4 @@
 node_modules/
 dist/
 sago-logo.zip
+*.vsix

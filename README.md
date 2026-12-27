@@ -75,6 +75,16 @@ box name = ask("What's your name? ")
 say("Hello {name}")
 ```
 
+## Colores en VS Code
+
+La carpeta `vscode` tiene una extensión que pinta los archivos `.sago`. Todavía no está en la tienda de VS Code, pero se puede instalar desde el repositorio:
+
+```
+cd vscode
+npx @vscode/vsce package -o sago.vsix
+code --install-extension sago.vsix
+```
+
 ## El lenguaje
 
 ### Variables
@@ -421,6 +431,12 @@ Prueba la consola interactiva, escribiendo líneas como lo haría una persona.
 | `keeps working after an error` | Después de un error se puede seguir escribiendo |
 | `a declaration that fails does not leave the box created` | Si falla `box a = 1 / 0`, la caja `a` no existe y se puede crear de nuevo |
 | `ask reads its answer from the same input` | `ask` funciona dentro de la consola interactiva |
+
+### `vscode.test.ts`
+
+| Test | Qué comprueba |
+|---|---|
+| `the VS Code extension colors '...'` | La extensión pinta todas las palabras clave y las funciones incluidas. Si se agrega una y falta en la extensión, avisa |
 
 ## Documentación del proyecto
 

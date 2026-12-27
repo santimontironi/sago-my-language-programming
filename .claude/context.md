@@ -71,7 +71,7 @@ La idea central es una metáfora: **una variable es una caja** (`box`) y **una c
 | Versión | Qué suma |
 |---|---|
 | **v0.1** | Lenguaje completo y ejecutable, con type checker: los errores de tipo aparecen antes de ejecutar. Instalación por npm. |
-| **Más adelante** | Ejecutable propio sin Node, comando de instalación, playground web y colores para editores. |
+| **Más adelante** | Ejecutable propio sin Node, comando de instalación y playground web. Los colores para VS Code ya están en `vscode/`; falta publicarlos. |
 
 ## 8. Principios de diseño
 
