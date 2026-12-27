@@ -66,3 +66,10 @@ greet("Luis")
 // From text to number, and back
 say(number("20") + 1)
 say(string(20) + "1")
+
+// Numbers and texts
+say(0.1 + 0.2)
+say(round(3.7))
+say(upper("ana") + lower("LUIS"))
+box dice = random(1, 6)
+say(dice >= 1 and dice <= 6)

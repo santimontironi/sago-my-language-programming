@@ -72,6 +72,10 @@ test.each([
   ['has([1], "a")', "'has' needs a dict here, but this value is a list of number.", 5, 3],
   ['add([1], "a")', "'add' needs a number here, but this value is a string.", 10, 3],
   ['remove("a", 0)', "'remove' needs a list or a dict here, but this value is a string.", 8, 3],
+  ['random(1, "a")', "'random' needs a number here, but this value is a string.", 11, 3],
+  ['round("a")', "'round' needs a number here, but this value is a string.", 7, 3],
+  ["upper(1)", "'upper' needs a string here, but this value is a number.", 7, 1],
+  ["lower(1)", "'lower' needs a string here, but this value is a number.", 7, 1],
   ['"{1 + true}"', "You can't add a number and a bool.", 3, 8],
   ["shout(1)", "I can't find anything called 'shout'.", 1, 5],
 ])("rejects %j", (source, message, column, length) => {

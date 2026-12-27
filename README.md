@@ -136,6 +136,18 @@ box age = 20
 say("You are {age} years old")
 ```
 
+### Decimales
+
+En muchos lenguajes, `0.1 + 0.2` muestra `0.30000000000000004`, por cómo guardan los números las computadoras. Sago muestra lo que esperás, y compara los números tal como se ven:
+
+```
+say(0.1 + 0.2)          // 0.3
+say(0.1 + 0.2 == 0.3)   // true
+say(1 / 3)              // 0.333333333333333
+```
+
+Los decimales se muestran con 15 cifras como máximo.
+
 ### Condiciones
 
 ```
@@ -213,12 +225,40 @@ Los parámetros siempre llevan tipo. Si la función devuelve un valor, su tipo v
 | `has(dict, key)` | Dice si una clave existe |
 | `add(list, value)` | Agrega un valor al final de una lista |
 | `remove(target, key)` | Quita una posición de una lista o una clave de un diccionario |
+| `random(from, to)` | Da un número entero al azar entre los dos, incluidos los extremos |
+| `round(value)` | Redondea al entero más cercano |
+| `upper(value)` | Pasa un texto a mayúsculas |
+| `lower(value)` | Pasa un texto a minúsculas |
 
 `ask` siempre devuelve texto. Para usar la respuesta como número, convertila:
 
 ```
 box age = number(ask("How old are you? "))
 ```
+
+Las de números y textos se usan así:
+
+```
+say(round(3.7))        // 4
+say(round(2.5))        // 3
+say(upper("ana"))      // ANA
+say(lower("ANA"))      // ana
+```
+
+Con `random` se puede hacer un juego que cambia cada vez:
+
+```
+seal SECRET = random(1, 10)
+box guess = number(ask("Guess a number from 1 to 10: "))
+
+while guess != SECRET {
+  guess = number(ask("Try again: "))
+}
+
+say("You got it! It was {SECRET}")
+```
+
+`random` necesita números enteros, con el más chico primero.
 
 ## Errores que enseñan
 
@@ -307,7 +347,7 @@ Están en el orden en que participan cuando se ejecuta un programa. Los ejemplos
 - **`environment.ts`:** guarda las variables y las funciones, y sabe desde dónde se puede usar cada una.
   - *En criollo:* es el que se acuerda de las cajas. Las que se crean en una pieza (un bloque `{ }`) no se ven desde el living.
   - *Ejemplo:* si `age` se crea dentro de un `if`, deja de existir cuando el `if` termina.
-- **`builtins.ts`:** las funciones que ya vienen con Sago: `say`, `ask`, `number`, `string`, `len`, `has`, `add` y `remove`.
+- **`builtins.ts`:** las funciones que ya vienen con Sago: `say`, `ask`, `number`, `string`, `len`, `has`, `add`, `remove`, `random`, `round`, `upper` y `lower`.
   - *En criollo:* son los electrodomésticos que ya vienen con la cocina: se usan sin tener que armarlos.
   - *Ejemplo:* `say(age)` muestra `21`.
 - **`values.ts`:** define qué valores existen mientras el programa se ejecuta y cómo se convierten en texto.
@@ -368,7 +408,7 @@ Se ejecutan con `npm test`, que antes compila el proyecto. Hay un archivo por ca
 | Test | Qué comprueba |
 |---|---|
 | `accepts ...` | Trece programas correctos pasan sin errores |
-| `rejects ...` | Treinta y nueve programas con errores de tipos, de nombres o de llamadas, cada uno con su mensaje y su lugar |
+| `rejects ...` | Cuarenta y tres programas con errores de tipos, de nombres o de llamadas, cada uno con su mensaje y su lugar |
 | `remembers the type of each box` | El tipo de una caja se recuerda en las líneas siguientes |
 | `rejects the program ...` | Once programas de varias líneas con errores, como usar una caja fuera de su bloque |
 | `a seal can't change its value or its content` | Un `seal` no se puede reasignar ni modificar por dentro |
@@ -399,7 +439,11 @@ Se ejecutan con `npm test`, que antes compila el proyecto. Hay un archivo por ca
 | `a function can call another one that is below` | Una función puede llamar a otra declarada más abajo |
 | `does not call a function before the line that declares it` | Avisa si se llama a una función que todavía no se declaró |
 | `uses the built-in functions` | Funcionan `ask`, `number`, `string`, `len`, `has`, `add` y `remove` |
-| `fails while running ...` | Doce errores que solo aparecen al ejecutar, cada uno con su mensaje y su lugar |
+| `shows decimals without JavaScript's rounding noise` | `0.1 + 0.2` se muestra como `0.3`, y los enteros grandes no cambian |
+| `numbers that look the same are the same` | Los números se comparan tal como se muestran |
+| `rounds numbers and changes the case of texts` | Funcionan `round`, `upper` y `lower` |
+| `random gives every whole number between its limits, and no other` | `random` da todos los enteros entre sus límites, y ninguno de afuera |
+| `fails while running ...` | Catorce errores que solo aparecen al ejecutar, cada uno con su mensaje y su lugar |
 | `assigning a list position that does not exist is an error` | No se puede asignar una posición que la lista no tiene |
 | `explains a stack that fills up before the limit` | Si JavaScript se queda sin lugar, se muestra un error de Sago |
 | `stops at the first error` | Se muestra lo anterior al error y nada de lo que sigue |

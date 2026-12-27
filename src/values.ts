@@ -9,7 +9,15 @@ export function toText(value: Value): string {
     const entries = [...value].map(([key, item]) => `${toInnerText(key)}: ${toInnerText(item)}`);
     return `{${entries.join(", ")}}`;
   }
-  return String(value);
+  return String(withoutNoise(value));
+}
+
+// JavaScript guarda algunos decimales con un error mínimo: 0.1 + 0.2 da
+// 0.30000000000000004. Esto lo saca, dejando 15 cifras. Se usa al mostrar y al
+// comparar, y no en cada cuenta, para que 1 / 3 * 3 siga dando 1.
+export function withoutNoise(value: Value): Value {
+  if (typeof value !== "number" || Number.isInteger(value)) return value;
+  return Number(value.toPrecision(15));
 }
 
 // Igual que toText, pero los textos llevan comillas. Se usa dentro de las listas

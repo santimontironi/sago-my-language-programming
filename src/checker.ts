@@ -462,6 +462,17 @@ export class Checker {
         this.expectArg(node, second, type.kind === "List" ? numberType : stringType);
         return undefined;
       }
+      case "random":
+        this.expectArg(node, first, numberType);
+        this.expectArg(node, second, numberType);
+        return numberType;
+      case "round":
+        this.expectArg(node, first, numberType);
+        return numberType;
+      case "upper":
+      case "lower":
+        this.expectArg(node, first, stringType);
+        return stringType;
     }
   }
 

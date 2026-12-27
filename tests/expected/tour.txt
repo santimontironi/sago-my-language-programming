@@ -14,3 +14,7 @@ There are 2 fruits, and the first is pear
 Hi Luis!
 21
 201
+0.3
+4
+ANAluis
+true

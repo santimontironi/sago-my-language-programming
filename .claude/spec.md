@@ -227,6 +227,7 @@ Lo que depende del valor, y no del tipo, se sigue detectando al ejecutar: posici
 
 - `+` suma dos números o une dos textos. Cualquier otra mezcla es un error que sugiere usar `"{variable}"` o `number(...)`.
 - `-` `*` `/` `%` y `<` `<=` `>` `>=` aceptan solo números.
+- Los decimales se muestran con 15 cifras como máximo, para que `0.1 + 0.2` dé `0.3` y no `0.30000000000000004`. Las comparaciones, los rangos y las posiciones usan ese mismo valor: si dos números se ven iguales, son iguales. Las cuentas usan el valor completo.
 - `7 / 2` da `3.5`. Dividir por cero, con `/` o `%`, es un error.
 - `==` y `!=` comparan dos números, dos textos o dos `bool`. Comparar tipos distintos, listas o diccionarios es un error.
 - `and`, `or` y `not` aceptan solo `bool`. `and` y `or` no evalúan el lado derecho si no hace falta.
@@ -273,6 +274,10 @@ Lo que depende del valor, y no del tipo, se sigue detectando al ejecutar: posici
 | `has(dict, key)` | Dice si la clave existe |
 | `add(list, value)` | Agrega un valor al final de la lista |
 | `remove(target, key)` | Quita una posición de una lista o una clave de un diccionario |
+| `random(from, to)` | Da un número entero al azar entre los dos, incluidos los extremos |
+| `round(value)` | Redondea al entero más cercano. `2.5` da `3` y `-2.5` da `-3` |
+| `upper(value)` | Pasa un texto a mayúsculas |
+| `lower(value)` | Pasa un texto a minúsculas |
 
 ## 10. Errores
 
@@ -348,6 +353,8 @@ Mensajes para casos menos frecuentes:
 | Tipos | `return` con valor en una función sin tipo | `'f' doesn't say what type it gives back, so it can't return a value.` Tip: `Write 'as number' after its ')'.` |
 | Ejecución | Modificar algo sellado con otro nombre | `This list is sealed, so its content can't change.` |
 | Ejecución | Rango con decimales | `A range needs whole numbers, but this value is 2.5.` |
+| Ejecución | `random` con decimales | `'random' needs whole numbers, but this value is 2.5.` |
+| Ejecución | `random` con los límites al revés | `'random' needs the smaller number first.` Tip: `Write random(1, 10).` |
 | Ejecución | Texto que no es un número | `I can't turn "abc" into a number.` |
 | Ejecución | Función llamada antes de declararla | `'f' is called before the line that declares it.` Tip: `Move 'fn f' above this line.` |
 | Ejecución | Demasiadas llamadas anidadas | `There are too many calls inside other calls.` Tip: `Check that 'f' stops calling itself at some point.` |
@@ -370,7 +377,7 @@ Nunca se muestra un error interno de JavaScript a quien usa Sago.
 - **Archivo inexistente:** `I can't find the file 'program.sago'.`
 - **Opción desconocida:** `I don't know the option '--hlep'. Write sago --help to see what you can do.`
 - **Falla del propio Sago:** `Something went wrong inside Sago. It's not a mistake in your program.`
-- **Consola interactiva:** conserva las variables y sus tipos entre líneas, verifica los tipos de cada entrada antes de ejecutarla, muestra el valor de las expresiones (los textos, con comillas), permite escribir bloques de varias líneas y sigue funcionando después de un error. Se cierra con `Ctrl + C`. Empieza con `Sago 0.1.0. Press Ctrl + C to exit.`, y muestra `> ` para escribir y `... ` cuando falta cerrar una `{`, `(` o `[`. Una declaración que falla no deja el nombre creado.
+- **Consola interactiva:** conserva las variables y sus tipos entre líneas, verifica los tipos de cada entrada antes de ejecutarla, muestra el valor de las expresiones (los textos, con comillas), permite escribir bloques de varias líneas y sigue funcionando después de un error. Se cierra con `Ctrl + C`. Empieza con `Sago <versión>. Press Ctrl + C to exit.`, y muestra `> ` para escribir y `... ` cuando falta cerrar una `{`, `(` o `[`. Una declaración que falla no deja el nombre creado.
 
 **Lectura de la consola:** `ask` lee de forma síncrona. Con teclado, un hilo aparte lee la consola y el programa espera, porque `readSync` rompe las tildes en Windows. Si la entrada no es una consola, se usa `readSync`. La consola interactiva usa el mismo lector.
 

@@ -1,5 +1,5 @@
 import type { SagoError } from "./errors.js";
-import { hasItem, isSealed, toText, type Value } from "./values.js";
+import { hasItem, isSealed, toText, withoutNoise, type Value } from "./values.js";
 
 // Entrada y salida del programa. El intérprete la recibe de afuera para no
 // depender de la consola: así se puede testear y usar en una página web.
@@ -80,14 +80,46 @@ export const builtins = {
   },
   remove: {
     params: 2,
-    run([target, key], { fail }) {
+    run([target, keyValue], { fail }) {
       const container = target as List | Dict;
+      const key = withoutNoise(keyValue);
       if (isSealed(container)) throw fail(sealedMessage(container));
       if (!hasItem(container, key)) throw fail(...missingItem(container, key));
       if (container instanceof Map) container.delete(key as string);
       else container.splice(key as number, 1);
       return undefined;
     },
+  },
+  random: {
+    params: 2,
+    run(limits, { fail }) {
+      const [from, to] = limits.map(withoutNoise) as number[];
+      for (const limit of [from, to]) {
+        if (!Number.isInteger(limit)) {
+          throw fail(`'random' needs whole numbers, but this value is ${toText(limit)}.`);
+        }
+      }
+      if (from > to) {
+        throw fail("'random' needs the smaller number first.", `Write random(${to}, ${from}).`);
+      }
+      return from + Math.floor(Math.random() * (to - from + 1));
+    },
+  },
+  round: {
+    params: 1,
+    run([value]) {
+      const number = withoutNoise(value) as number;
+      // Math.round lleva -2.5 a -2. Así, 2.5 da 3 y -2.5 da -3.
+      return Math.sign(number) * Math.round(Math.abs(number));
+    },
+  },
+  upper: {
+    params: 1,
+    run: ([text]) => (text as string).toUpperCase(),
+  },
+  lower: {
+    params: 1,
+    run: ([text]) => (text as string).toLowerCase(),
   },
 } satisfies Record<string, Builtin>;
 

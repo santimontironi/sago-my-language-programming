@@ -162,6 +162,36 @@ test("uses the built-in functions", () => {
   expect(run("box a = [1, 2]\nremove(a, 0)\nadd(a, 3)\nsay(a)").output).toBe("[2, 3]\n");
 });
 
+test("shows decimals without JavaScript's rounding noise", () => {
+  expect(run("say(0.1 + 0.2)\nsay(1.1 * 3)\nsay(1 / 3)\nsay(1 / 3 * 3)").output).toBe(
+    "0.3\n3.3\n0.333333333333333\n1\n",
+  );
+  expect(run('say("{0.1 + 0.2}")\nsay([0.1 + 0.2])\nsay(9007199254740991)').output).toBe(
+    "0.3\n[0.3]\n9007199254740991\n",
+  );
+});
+
+test("numbers that look the same are the same", () => {
+  const source = "box a = 0.1 + 0.2\nsay(a == 0.3)\nsay(a != 0.3)\nsay(a <= 0.3)\nsay(a > 0.3)\nsay(0.3 == 0.31)";
+  expect(run(source).output).toBe("true\nfalse\ntrue\nfalse\nfalse\n");
+  // (0.7 + 0.1) * 10 da 7.999999999999999, que se muestra como 8.
+  expect(run("for a in 8..(0.7 + 0.1) * 10 { say(a) }").output).toBe("8\n");
+  const list = "box a = [0, 0, 0, 0, 0, 0, 0, 0, 1]\nbox i = (0.7 + 0.1) * 10";
+  expect(run(`${list}\na[i] += 4\nsay(a[i])\nremove(a, i)\nsay(len(a))`).output).toBe("5\n8\n");
+});
+
+test("rounds numbers and changes the case of texts", () => {
+  const rounds = "say(round(3.7))\nsay(round(3.2))\nsay(round(2.5))\nsay(round(-2.5))\nsay(round(-0.2))\nsay(round(4))";
+  expect(run(rounds).output).toBe("4\n3\n3\n-3\n0\n4\n");
+  expect(run('say(upper("Ana ñandú"))\nsay(lower("ANA ÑANDÚ"))').output).toBe("ANA ÑANDÚ\nana ñandú\n");
+});
+
+test("random gives every whole number between its limits, and no other", () => {
+  const { output } = run("for lap in 1..500 { say(random(-1, 2)) }");
+  expect(new Set(output.trim().split("\n"))).toEqual(new Set(["-1", "0", "1", "2"]));
+  expect(run("say(random(5, 5))").output).toBe("5\n");
+});
+
 test.each([
   ["say(10 / 0)", "You can't divide by zero.", 5, 6],
   ["say(10 % 0)", "You can't divide by zero.", 5, 6],
@@ -174,6 +204,8 @@ test.each([
   ['number("abc")', `I can't turn "abc" into a number.`, 1, 13],
   ['number("")', `I can't turn "" into a number.`, 1, 10],
   ["for a in 1..2.5 { say(a) }", "A range needs whole numbers, but this value is 2.5.", 13, 3],
+  ["random(1, 2.5)", "'random' needs whole numbers, but this value is 2.5.", 1, 14],
+  ["random(10, 1)", "'random' needs the smaller number first.", 1, 13],
   ['ask("")', "I was waiting for an answer, but there is nothing to read.", 1, 7],
 ])("fails while running %s", (source, message, column, length) => {
   expect(run(source).error).toMatchObject({ stage: "runtime", message, line: 1, column, length });

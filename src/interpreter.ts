@@ -16,7 +16,7 @@ import {
 } from "./builtins.js";
 import { Environment, type SagoFunction } from "./environment.js";
 import { SagoError } from "./errors.js";
-import { hasItem, isSealed, sealedCopy, toText, type Value } from "./values.js";
+import { hasItem, isSealed, sealedCopy, toText, withoutNoise, type Value } from "./values.js";
 
 // Cuántas llamadas puede haber una adentro de otra.
 const MAX_CALLS = 1000;
@@ -128,7 +128,7 @@ export class Interpreter {
     }
 
     const container = this.evaluate(target.target) as Value[] | Map<string, Value>;
-    const key = this.evaluate(target.index);
+    const key = withoutNoise(this.evaluate(target.index));
     if (isSealed(container)) throw runtimeError(target, sealedMessage(container));
     const current = operator && this.item(container, key, target);
     let value = this.evaluate(node.value);
@@ -164,7 +164,7 @@ export class Interpreter {
   }
 
   private wholeNumber(node: Expression): number {
-    const value = this.evaluate(node) as number;
+    const value = withoutNoise(this.evaluate(node)) as number;
     if (!Number.isInteger(value)) {
       throw runtimeError(node, `A range needs whole numbers, but this value is ${toText(value)}.`);
     }
@@ -202,7 +202,7 @@ export class Interpreter {
         return this.call(node) as Value;
       case "Index": {
         const container = this.evaluate(node.target) as Value[] | Map<string, Value>;
-        return this.item(container, this.evaluate(node.index), node);
+        return this.item(container, withoutNoise(this.evaluate(node.index)), node);
       }
       case "ListLiteral":
         return node.items.map((item) => this.evaluate(item));
@@ -307,7 +307,10 @@ function isComparison(
   return ["==", "!=", "<", "<=", ">", ">="].includes(operator);
 }
 
-function compare(operator: ComparisonOperator, left: Value, right: Value): boolean {
+// Compara los números tal como se muestran: si se ven iguales, son iguales.
+function compare(operator: ComparisonOperator, leftValue: Value, rightValue: Value): boolean {
+  const left = withoutNoise(leftValue);
+  const right = withoutNoise(rightValue);
   switch (operator) {
     case "==":
       return left === right;
