@@ -45,12 +45,13 @@ export type Param = Position & { name: string; type: TypeNode };
 // Partes del programa que hacen algo, como crear una caja.
 export type Statement = Position &
   (
-    | { kind: "Declare"; name: string; sealed: boolean; type?: TypeNode; value: Expression }
+    | { kind: "Declare"; name: string; sealed: boolean; type: TypeNode; value: Expression }
     | { kind: "FnDeclare"; name: string; params: Param[]; returns?: TypeNode; body: Statement[] }
     // operator está solo en las asignaciones que calculan, como age += 1.
     | { kind: "Assign"; target: Target; operator?: ArithmeticOperator; value: Expression }
     | { kind: "If"; condition: Expression; then: Statement[]; otherwise?: Statement[] }
     | { kind: "While"; condition: Expression; body: Statement[] }
+    | { kind: "Stop" }
     | { kind: "ForIn"; name: string; iterable: Expression; body: Statement[] }
     | { kind: "ForRange"; name: string; from: Expression; to: Expression; body: Statement[] }
     | { kind: "Return"; value?: Expression }

@@ -64,7 +64,7 @@
           }
         },
         { "name": "storage.type.sago", "match": "\\b(box|seal|fn)\\b" },
-        { "name": "keyword.control.sago", "match": "\\b(if|else|while|for|in|return)\\b" },
+        { "name": "keyword.control.sago", "match": "\\b(if|else|while|stop|for|in|return)\\b" },
         { "name": "keyword.other.sago", "match": "\\b(as|of|and|or|not)\\b" },
         { "name": "constant.language.sago", "match": "\\b(true|false)\\b" },
         { "name": "constant.numeric.sago", "match": "\\b\\d+(\\.\\d+)?\\b" },

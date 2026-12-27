@@ -5,6 +5,7 @@ Good
 3
 2
 1
+Jumps: 4
 Lap 1
 Lap 2
 ["pear", "grape"]

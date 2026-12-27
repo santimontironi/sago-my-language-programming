@@ -11,7 +11,7 @@ test("shows the code line, the mark, the cause and the tip", () => {
     tip: "use 'box' instead of 'seal' if it needs to change.",
   });
 
-  expect(formatError(error, "seal PASSING = 6\nPASSING = 4")).toBe(
+  expect(formatError(error, "seal PASSING as number = 6\nPASSING = 4")).toBe(
     [
       "PASSING = 4",
       "^^^^^^^",

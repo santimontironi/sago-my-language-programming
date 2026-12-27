@@ -1,12 +1,12 @@
 // A tour of everything Sago can do.
 
 // Texts
-box name = "Ana"
+box name as string = "Ana"
 say("Hello {name}, next year you will be {20 + 1}")
 say("Two" + " " + "words")
 
 // Boxes can change
-box points = 10
+box points as number = 10
 points += 5
 points = points * 2
 say("Points: {points}")
@@ -21,11 +21,21 @@ if points > 50 {
 }
 
 // Loops
-box countdown = 3
+box countdown as number = 3
 while countdown > 0 {
   say(countdown)
   countdown -= 1
 }
+
+// stop ends a while before its condition is false
+box jumps as number = 0
+while true {
+  jumps += 1
+  if jumps == 4 {
+    stop
+  }
+}
+say("Jumps: {jumps}")
 
 for number in 1..2 {
   say("Lap {number}")
@@ -71,5 +81,5 @@ say(string(20) + "1")
 say(0.1 + 0.2)
 say(round(3.7))
 say(upper("ana") + lower("LUIS"))
-box dice = random(1, 6)
+box dice as number = random(1, 6)
 say(dice >= 1 and dice <= 6)

@@ -58,7 +58,7 @@ test("reports a file that does not exist", () => {
 });
 
 test("ask reads one line at a time from the input", () => {
-  const source = 'box a = ask("A? ")\nbox b = ask("B? ")\nsay("{a}-{b}")\nask("C? ")';
+  const source = 'box a as string = ask("A? ")\nbox b as string = ask("B? ")\nsay("{a}-{b}")\nask("C? ")';
   expect(runSource(source, "añá\r\n\n")).toMatchObject({
     stdout: "A? B? añá-\nC? ",
     stderr: expect.stringContaining("I was waiting for an answer, but there is nothing to read."),

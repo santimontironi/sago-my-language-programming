@@ -1,6 +1,6 @@
 {
   "name": "sago-lang",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "A small typed programming language for people who are learning to code",
   "author": "Santiago Montironi",
   "type": "module",

@@ -59,7 +59,7 @@ npm link
 En la consola interactiva escribís una línea y ves el resultado en el momento. Las cajas se conservan, y si hay un error podés seguir escribiendo:
 
 ```
-> box age = 20
+> box age as number = 20
 > age + 1
 21
 > if age > 18 {
@@ -71,7 +71,7 @@ Adult
 Para tu primer programa, guardá esto en `hello.sago` y ejecutá `sago hello.sago`:
 
 ```
-box name = ask("What's your name? ")
+box name as string = ask("What's your name? ")
 say("Hello {name}")
 ```
 
@@ -105,7 +105,7 @@ age = 21
 age += 1
 ```
 
-El tipo es opcional. Si no lo escribís, Sago lo deduce del valor: `box age = 20` también es un `number`. El tipo de una variable no cambia nunca.
+El tipo es obligatorio: `box age = 20` es un error, porque falta decir qué se guarda en la caja. El tipo de una variable no cambia nunca. La única que no lo lleva es la variable de un `for`, que toma el tipo de lo que recorre.
 
 Los comentarios empiezan con `//`.
 
@@ -132,7 +132,7 @@ Sago revisa los tipos **antes de ejecutar**. Si hay un error de tipos, el progra
 `+` suma dos números o une dos textos, pero no los mezcla. Para combinarlos, poné la variable dentro del texto:
 
 ```
-box age = 20
+box age as number = 20
 say("You are {age} years old")
 ```
 
@@ -151,7 +151,7 @@ Los decimales se muestran con 15 cifras como máximo.
 ### Condiciones
 
 ```
-box grade = 8
+box grade as number = 8
 
 if grade >= 9 {
   say("Excellent")
@@ -171,13 +171,29 @@ for number_of_turn in 1..3 {
   say(number_of_turn)
 }
 
-box lives = 3
+box lives as number = 3
 while lives > 0 {
   lives -= 1
 }
 ```
 
 `1..3` incluye los dos extremos: 1, 2 y 3. Con `for` también se recorren los valores de una lista y las claves de un diccionario.
+
+Con `stop` se corta un `while` antes de tiempo, y el programa sigue en la línea que está después de su `}`:
+
+```
+while true {
+  box answer as string = ask("Password: ")
+  if answer == "sago" {
+    stop
+  }
+  say("Try again")
+}
+
+say("Welcome!")
+```
+
+Si hay un `while` dentro de otro, `stop` corta solo el de adentro. En un `for` no se puede usar.
 
 ### Listas y diccionarios
 
@@ -194,7 +210,7 @@ if has(ages, "Luis") {
 }
 ```
 
-Las posiciones empiezan en 0 y todos los valores son del mismo tipo. Si la lista o el diccionario empieza vacío, hay que escribir el tipo: `box names as list of string = []`.
+Las posiciones empiezan en 0 y todos los valores son del mismo tipo. Una lista o un diccionario también puede empezar vacío: `box names as list of string = []`.
 
 ### Funciones
 
@@ -233,7 +249,7 @@ Los parámetros siempre llevan tipo. Si la función devuelve un valor, su tipo v
 `ask` siempre devuelve texto. Para usar la respuesta como número, convertila:
 
 ```
-box age = number(ask("How old are you? "))
+box age as number = number(ask("How old are you? "))
 ```
 
 Las de números y textos se usan así:
@@ -248,8 +264,8 @@ say(lower("ANA"))      // ana
 Con `random` se puede hacer un juego que cambia cada vez:
 
 ```
-seal SECRET = random(1, 10)
-box guess = number(ask("Guess a number from 1 to 10: "))
+seal SECRET as number = random(1, 10)
+box guess as number = number(ask("Guess a number from 1 to 10: "))
 
 while guess != SECRET {
   guess = number(ask("Try again: "))
@@ -275,14 +291,14 @@ Tip: use 'box' instead of 'seal' if it needs to change.
 
 Palabras que aparecen al hablar de cómo funciona Sago por dentro. No hace falta saberlas para usarlo.
 
-Todos los ejemplos parten de la misma línea: `box age = 20 + 1`.
+Todos los ejemplos parten de la misma línea: `box age as number = 20 + 1`.
 
 - **Token:** la unidad mínima con significado.
   - *En criollo:* es una palabra suelta de la oración.
-  - *Ejemplo:* la línea tiene seis: `box`, `age`, `=`, `20`, `+` y `1`.
+  - *Ejemplo:* la línea tiene ocho: `box`, `age`, `as`, `number`, `=`, `20`, `+` y `1`.
 - **Lexer:** convierte el texto en tokens.
   - *En criollo:* es el que corta la oración en palabras. No sabe si la oración tiene sentido, solo separa.
-  - *Ejemplo:* recibe `box age = 20 + 1` y devuelve esos seis tokens.
+  - *Ejemplo:* recibe `box age as number = 20 + 1` y devuelve esos ocho tokens.
 - **AST:** árbol que representa la estructura del programa.
   - *En criollo:* es como el análisis sintáctico de la escuela: muestra qué es cada parte y de quién depende.
   - *Ejemplo:*
@@ -296,7 +312,7 @@ Todos los ejemplos parten de la misma línea: `box age = 20 + 1`.
 
 - **Parser:** convierte los tokens en un AST.
   - *En criollo:* es el profe de lengua: mira si la oración está bien armada y arma el árbol.
-  - *Ejemplo:* acepta `box age = 20 + 1`, pero se queja de `box = age 20`, porque las palabras están en cualquier orden.
+  - *Ejemplo:* acepta `box age as number = 20 + 1`, pero se queja de `box = age 20`, porque las palabras están en cualquier orden.
 - **Type checker:** revisa los tipos antes de ejecutar.
   - *En criollo:* es el que controla en la puerta: si algo no cierra, el programa ni arranca.
   - *Ejemplo:* `20 + 1` pasa. `20 + "hola"` no, porque no se puede sumar un número y un texto.
@@ -305,24 +321,24 @@ Todos los ejemplos parten de la misma línea: `box age = 20 + 1`.
   - *Ejemplo:* suma `20 + 1`, le da `21` y lo guarda en la caja `age`.
 - **REPL:** consola interactiva que ejecuta línea por línea.
   - *En criollo:* es como chatear con el lenguaje: escribís algo, te contesta y se queda esperando lo que sigue.
-  - *Ejemplo:* escribís `box age = 20 + 1`, después `age`, y te muestra `21`.
+  - *Ejemplo:* escribís `box age as number = 20 + 1`, después `age`, y te muestra `21`.
 
 ## Archivos de `src`
 
-Están en el orden en que participan cuando se ejecuta un programa. Los ejemplos también parten de `box age = 20 + 1`.
+Están en el orden en que participan cuando se ejecuta un programa. Los ejemplos también parten de `box age as number = 20 + 1`.
 
 - **`cli/main.ts`:** el comando `sago`. Lee el archivo, lo pasa por todas las etapas y muestra el resultado o el error.
   - *En criollo:* es el encargado: no hace el trabajo, pero llama a cada uno cuando le toca.
   - *Ejemplo:* con `sago program.sago`, llama al lexer, al parser, al type checker y al intérprete, en ese orden.
 - **`cli/repl.ts`:** la consola interactiva. Lee una instrucción, la ejecuta y espera la siguiente.
   - *En criollo:* es el chat con Sago: escribís algo, te contesta y se queda esperando.
-  - *Ejemplo:* escribís `box age = 20 + 1`, después `age`, y te muestra `21`.
+  - *Ejemplo:* escribís `box age as number = 20 + 1`, después `age`, y te muestra `21`.
 - **`cli/console.ts`:** conecta `say`, `ask` y los errores con la consola.
   - *En criollo:* es la boca de Sago: todo lo que se ve en pantalla sale por ahí.
   - *Ejemplo:* cuando `say(age)` quiere mostrar `21`, lo escribe en la consola.
 - **`cli/input.ts`:** espera lo que se escribe en la consola y se lo da al programa.
   - *En criollo:* es el mozo: espera a que decidas y lleva el pedido.
-  - *Ejemplo:* con `box age = number(ask("Age? "))`, espera a que escribas `21` y aprietes Enter.
+  - *Ejemplo:* con `box age as number = number(ask("Age? "))`, espera a que escribas `21` y aprietes Enter.
 - **`cli/keyboard.ts`:** lee el teclado en un hilo aparte, para que las tildes lleguen bien en Windows.
   - *En criollo:* es el oído: escucha lo que se escribe y le avisa a `input.ts`.
   - *Ejemplo:* si escribís `José`, llega `José` y no `Jos?`.
@@ -331,10 +347,10 @@ Están en el orden en que participan cuando se ejecuta un programa. Los ejemplos
   - *Ejemplo:* ahí figura que `box` es una palabra clave y que `+` es un símbolo.
 - **`lexer.ts`:** convierte el texto en una lista de tokens.
   - *En criollo:* es el que corta la oración en palabras.
-  - *Ejemplo:* recibe la línea y devuelve `box`, `age`, `=`, `20`, `+` y `1`, cada uno con su línea y su columna. Al final agrega un token que marca el fin del programa.
+  - *Ejemplo:* recibe la línea y devuelve `box`, `age`, `as`, `number`, `=`, `20`, `+` y `1`, cada uno con su línea y su columna. Al final agrega un token que marca el fin del programa.
 - **`ast.ts`:** define qué nodos puede tener el árbol y qué datos guarda cada uno.
   - *En criollo:* es el formulario en blanco que después completa el parser.
-  - *Ejemplo:* dice que crear una caja lleva un nombre, si está sellada, un tipo opcional y un valor.
+  - *Ejemplo:* dice que crear una caja lleva un nombre, si está sellada, un tipo y un valor.
 - **`parser.ts`:** convierte los tokens en el AST y revisa que estén en un orden válido.
   - *En criollo:* es el que completa el formulario con lo que dice el programa.
   - *Ejemplo:* arma "crear la caja `age`" con la suma de `20` y `1` adentro. Con `box = 20` avisa que falta el nombre.
@@ -355,7 +371,7 @@ Están en el orden en que participan cuando se ejecuta un programa. Los ejemplos
   - *Ejemplo:* el `21` guardado en `age` es un número, y para mostrarlo se convierte en el texto `21`.
 - **`errors.ts`:** define `SagoError`, el error que usan todas las etapas, y cómo se muestra.
   - *En criollo:* es la ficha del problema: qué pasó, dónde y cómo arreglarlo.
-  - *Ejemplo:* con `box age = 20 / 0`, marca `20 / 0` y explica que no se puede dividir por cero.
+  - *Ejemplo:* con `box age as number = 20 / 0`, marca `20 / 0` y explica que no se puede dividir por cero.
 
 ## Tests
 
@@ -389,7 +405,7 @@ Se ejecutan con `npm test`, que antes compila el proyecto. Hay un archivo por ca
 
 | Test | Qué comprueba |
 |---|---|
-| `builds the tree of a declaration` | `box age = 20 + 1` arma el árbol exacto |
+| `builds the tree of a declaration` | `box age as number = 20 + 1` arma el árbol exacto |
 | `tells seal and box apart` | Una caja creada con `seal` queda marcada como sellada |
 | `reads every type` | Lee todos los tipos, incluso uno dentro de otro, como `dict of list of number` |
 | `respects the order of operations` | En `2 + 3 * 4` la multiplicación va primero, y los paréntesis cambian el orden |
@@ -399,16 +415,16 @@ Se ejecutan con `npm test`, que antes compila el proyecto. Hay un archivo por ca
 | `reads lists and dicts, also in several lines` | Lee listas y diccionarios, en una o en varias líneas |
 | `splits a text into its parts` | Separa `"Hello {name}"` en el texto y la variable, y resuelve los escapes |
 | `knows where the code inside a text is` | Un error dentro de `{ }` marca el lugar exacto |
-| `reads every statement` | Lee funciones, `if`, `while`, `for`, `return` y asignaciones |
-| `explains what is wrong in ...` | Veinticinco programas mal escritos, cada uno con su mensaje y su columna |
+| `reads every statement` | Lee funciones, `if`, `while`, `stop`, `for`, `return` y asignaciones |
+| `explains what is wrong in ...` | Veintisiete programas mal escritos, cada uno con su mensaje y su columna |
 | `reports an unknown type` | Con `numer`, avisa que el tipo no existe y muestra los que hay |
 
 ### `checker.test.ts`
 
 | Test | Qué comprueba |
 |---|---|
-| `accepts ...` | Trece programas correctos pasan sin errores |
-| `rejects ...` | Cuarenta y tres programas con errores de tipos, de nombres o de llamadas, cada uno con su mensaje y su lugar |
+| `accepts ...` | Catorce programas correctos pasan sin errores |
+| `rejects ...` | Cuarenta y siete programas con errores de tipos, de nombres o de llamadas, cada uno con su mensaje y su lugar |
 | `remembers the type of each box` | El tipo de una caja se recuerda en las líneas siguientes |
 | `rejects the program ...` | Once programas de varias líneas con errores, como usar una caja fuera de su bloque |
 | `a seal can't change its value or its content` | Un `seal` no se puede reasignar ni modificar por dentro |
@@ -431,6 +447,7 @@ Se ejecutan con `npm test`, que antes compila el proyecto. Hay un archivo por ca
 | `a seal keeps its own copy, which can't change through another name` | El contenido de un `seal` no cambia, ni siquiera usando otro nombre |
 | `chooses the right branch of an if` | Se ejecuta solo la rama que corresponde |
 | `repeats with while and for` | Funcionan `while`, los rangos y recorrer listas y diccionarios |
+| `stop ends only the nearest while` | `stop` corta el `while` más cercano, y nada de lo que lo rodea |
 | `a for ends even if its list grows` | Agregar valores a la lista que se recorre no hace un bucle infinito |
 | `each block has its own boxes` | Una caja creada en un bloque no afecta a la de afuera |
 | `calls functions with values, return and recursion` | Las funciones reciben valores, devuelven un resultado y se llaman a sí mismas |
@@ -479,7 +496,7 @@ Prueba la consola interactiva, escribiendo líneas como lo haría una persona.
 | `shows the value of an expression, but nothing else` | Muestra el valor de una expresión, y nada al crear una caja |
 | `waits for the rest of a block` | Si falta cerrar una llave o un corchete, espera las líneas que siguen |
 | `keeps working after an error` | Después de un error se puede seguir escribiendo |
-| `a declaration that fails does not leave the box created` | Si falla `box a = 1 / 0`, la caja `a` no existe y se puede crear de nuevo |
+| `a declaration that fails does not leave the box created` | Si falla `box a as number = 1 / 0`, la caja `a` no existe y se puede crear de nuevo |
 | `ask reads its answer from the same input` | `ask` funciona dentro de la consola interactiva |
 
 ### `vscode.test.ts`

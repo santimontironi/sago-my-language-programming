@@ -1,7 +1,7 @@
 // Palabras reservadas del lenguaje: no se pueden usar como nombres.
 export const keywords = [
   "box", "seal", "as", "of", "fn", "return", "if", "else", "while",
-  "for", "in", "and", "or", "not", "true", "false",
+  "stop", "for", "in", "and", "or", "not", "true", "false",
 ] as const;
 
 // Operadores y signos que reconoce el lexer.

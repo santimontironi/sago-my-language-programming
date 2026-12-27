@@ -51,7 +51,7 @@ La idea central es una metáfora: **una variable es una caja** (`box`) y **una c
 - Verificación de tipos antes de ejecutar (type checker)
 - Operadores aritméticos, de comparación y lógicos
 - Condicionales `if / else if / else`
-- Bucles `while` y `for ... in`, con rangos
+- Bucles `while`, que se pueden cortar con `stop`, y `for ... in`, con rangos
 - Funciones con parámetros, retorno, recursión y acceso a las variables de afuera
 - Texto con variables: `"Hello {name}"`
 - Entrada y salida por consola: `ask` y `say`
@@ -108,14 +108,14 @@ Sirven para decidir cuando aparezca una duda:
 
 ## 12. Glosario
 
-Todos los ejemplos parten de la misma línea: `box age = 20 + 1`.
+Todos los ejemplos parten de la misma línea: `box age as number = 20 + 1`.
 
 - **Token:** la unidad mínima con significado.
   - *En criollo:* es una palabra suelta de la oración.
-  - *Ejemplo:* la línea tiene seis: `box`, `age`, `=`, `20`, `+` y `1`.
+  - *Ejemplo:* la línea tiene ocho: `box`, `age`, `as`, `number`, `=`, `20`, `+` y `1`.
 - **Lexer:** convierte el texto en tokens.
   - *En criollo:* es el que corta la oración en palabras. No sabe si la oración tiene sentido, solo separa.
-  - *Ejemplo:* recibe `box age = 20 + 1` y devuelve esos seis tokens.
+  - *Ejemplo:* recibe `box age as number = 20 + 1` y devuelve esos ocho tokens.
 - **AST:** árbol que representa la estructura del programa.
   - *En criollo:* es como el análisis sintáctico de la escuela: muestra qué es cada parte y de quién depende.
   - *Ejemplo:*
@@ -129,7 +129,7 @@ Todos los ejemplos parten de la misma línea: `box age = 20 + 1`.
 
 - **Parser:** convierte los tokens en un AST.
   - *En criollo:* es el profe de lengua: mira si la oración está bien armada y arma el árbol.
-  - *Ejemplo:* acepta `box age = 20 + 1`, pero se queja de `box = age 20`, porque las palabras están en cualquier orden.
+  - *Ejemplo:* acepta `box age as number = 20 + 1`, pero se queja de `box = age 20`, porque las palabras están en cualquier orden.
 - **Type checker:** revisa los tipos antes de ejecutar.
   - *En criollo:* es el que controla en la puerta: si algo no cierra, el programa ni arranca.
   - *Ejemplo:* `20 + 1` pasa. `20 + "hola"` no, porque no se puede sumar un número y un texto.
@@ -138,4 +138,4 @@ Todos los ejemplos parten de la misma línea: `box age = 20 + 1`.
   - *Ejemplo:* suma `20 + 1`, le da `21` y lo guarda en la caja `age`.
 - **REPL:** consola interactiva que ejecuta línea por línea.
   - *En criollo:* es como chatear con el lenguaje: escribís algo, te contesta y se queda esperando lo que sigue.
-  - *Ejemplo:* escribís `box age = 20 + 1`, después `age`, y te muestra `21`.
+  - *Ejemplo:* escribís `box age as number = 20 + 1`, después `age`, y te muestra `21`.

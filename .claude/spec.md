@@ -88,7 +88,7 @@ Luis needs more practice
 | Grupo | Tokens |
 |---|---|
 | Valores y nombres | `Number` `String` `Identifier` |
-| Palabras clave | `box` `seal` `as` `of` `fn` `return` `if` `else` `while` `for` `in` `and` `or` `not` `true` `false` |
+| Palabras clave | `box` `seal` `as` `of` `fn` `return` `if` `else` `while` `stop` `for` `in` `and` `or` `not` `true` `false` |
 | Aritmética | `+` `-` `*` `/` `%` |
 | Asignación | `=` `+=` `-=` `*=` `/=` |
 | Comparación | `==` `!=` `<` `<=` `>` `>=` |
@@ -114,10 +114,10 @@ Notación: `*` cero o más, `+` uno o más, `?` opcional, `|` alternativa. `NL` 
 ```
 program     = NL* (statement (NL+ statement)* NL*)? EOF
 statement   = boxDecl | sealDecl | fnDecl | ifStmt | whileStmt
-            | forStmt | returnStmt | assignment | expression
+            | stopStmt | forStmt | returnStmt | assignment | expression
 
-boxDecl     = "box" IDENT ("as" type)? "=" expression
-sealDecl    = "seal" IDENT ("as" type)? "=" expression
+boxDecl     = "box" IDENT "as" type "=" expression
+sealDecl    = "seal" IDENT "as" type "=" expression
 fnDecl      = "fn" IDENT "(" params? ")" ("as" type)? block
 params      = param ("," param)*
 param       = IDENT "as" type
@@ -127,6 +127,7 @@ type        = "number" | "string" | "bool"
 block       = "{" NL* (statement (NL+ statement)* NL*)? "}"
 ifStmt      = "if" expression block ("else" (ifStmt | block))?
 whileStmt   = "while" expression block
+stopStmt    = "stop"
 forStmt     = "for" IDENT "in" iterable block
 iterable    = expression (".." expression)?
 returnStmt  = "return" expression?
@@ -182,7 +183,8 @@ type TypeNode =
 | `ForIn` (lista o diccionario) | `Logical` (and, or) |
 | `ForRange` | `Call` |
 | `Return` | `Index` |
-| `ExpressionStatement` | `ListLiteral`, `DictLiteral` |
+| `Stop` | `ListLiteral`, `DictLiteral` |
+| `ExpressionStatement` | |
 
 ## 7. Tipos y valores
 
@@ -200,7 +202,7 @@ Las funciones no son valores: solo se declaran y se llaman.
 
 El parser valida que el tipo esté bien escrito y lo guarda en el AST. Después, el type checker recorre todo el AST **antes de ejecutar**. Si encuentra un error, el programa no se ejecuta.
 
-- **Variables:** el valor tiene que coincidir con el tipo declarado. Si no se declara, se deduce del valor inicial. El tipo no cambia al reasignar.
+- **Variables:** el tipo es obligatorio en `box` y `seal`, y el valor tiene que coincidir con él. El tipo no cambia al reasignar. La variable de un `for` no lo lleva: toma el de lo que recorre.
 - **Listas y diccionarios:** todos sus valores son del mismo tipo. Uno vacío necesita que el tipo esté declarado: `box names as list of string = []`.
 - **Funciones:** se verifican la cantidad y el tipo de los argumentos. Con `as`, cada `return` tiene que devolver ese tipo y todos los caminos tienen que terminar en un `return`. Sin `as`, la función no devuelve ningún valor.
 - **Operadores, condiciones y `for`:** se verifican según las reglas de la sección 8.
@@ -235,6 +237,7 @@ Lo que depende del valor, y no del tipo, se sigue detectando al ejecutar: posici
 ### Condiciones y bucles
 
 - La condición de `if` y `while` tiene que ser `bool`.
+- `stop` termina el `while` más cercano, y el programa sigue después de su `}`. No funciona fuera de un `while` ni para cortar un `for`.
 - `for x in 1..3` incluye los dos extremos, que deben ser enteros. Si el inicio es mayor que el final, no se ejecuta ninguna vuelta.
 - `for` sobre una lista da sus valores. Sobre un diccionario, sus claves.
 - La variable del `for` es nueva en cada vuelta.
@@ -307,6 +310,7 @@ class SagoError extends Error {
 | Texto sin cerrar | `This text is missing its closing quote.` |
 | Carácter desconocido | `I don't know what '@' means here.` Si es una letra, como `ñ`, Tip: `Names can only use letters without accents, numbers and _.` |
 | Código en un orden inválido | `I expected a name here, but I found '='.` Si no hay nada más en la línea: `I expected a value here, but the line ended.` |
+| `box`, `seal` o parámetro sin tipo | `I expected 'as' and a type here, but I found '='.` |
 | Tipo desconocido | `I don't know the type 'numer'.` Tip: `The types are number, string, bool, list of ... and dict of ...` |
 | Variable inexistente | `I can't find anything called 'nmae'.` Tip: `Did you mean 'name'?` |
 | Reasignar un `seal` | `'PASSING' is sealed, so its value can't change.` |
@@ -346,6 +350,8 @@ Mensajes para casos menos frecuentes:
 | Tipos | Clave que no es `string` | `A dict key must be a string, but this value is a number.` |
 | Tipos | `for` con otro tipo | `'for' needs a list, a dict or a range, but this value is a number.` |
 | Tipos | Argumento de otro tipo | `'number' needs a string here, but this value is a number.` |
+| Tipos | `stop` fuera de un `while` | `'stop' only works inside a 'while'.` |
+| Tipos | `stop` dentro de un `for` | `'stop' can't end a 'for', only a 'while'.` |
 | Tipos | `return` fuera de una función | `'return' only works inside a function.` |
 | Tipos | `return` de otro tipo | `'f' must give back a number, but this value is a bool.` |
 | Tipos | `return` sin valor | `'f' must give back a number, but this 'return' has no value.` |

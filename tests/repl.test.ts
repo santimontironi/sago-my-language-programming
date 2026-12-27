@@ -13,12 +13,12 @@ function repl(...lines: string[]) {
 }
 
 test("keeps the boxes and functions between lines", () => {
-  const lines = ["box age = 20", "age += 1", "fn next() as number { return age + 1 }", "next()"];
+  const lines = ["box age as number = 20", "age += 1", "fn next() as number { return age + 1 }", "next()"];
   expect(repl(...lines)).toEqual({ output: "22\n", stderr: "", status: 0 });
 });
 
 test("shows the value of an expression, but nothing else", () => {
-  expect(repl('"a" + "b"', "[1, 2]", 'say("a")', "", "box a = 1").output).toBe('"ab"\n[1, 2]\na\n');
+  expect(repl('"a" + "b"', "[1, 2]", 'say("a")', "", "box a as number = 1").output).toBe('"ab"\n[1, 2]\na\n');
 });
 
 test("waits for the rest of a block", () => {
@@ -27,7 +27,7 @@ test("waits for the rest of a block", () => {
 });
 
 test("keeps working after an error", () => {
-  const { output, stderr, status } = repl("box a = 1", "a = true", "say(1 / 0)", '"x', "a");
+  const { output, stderr, status } = repl("box a as number = 1", "a = true", "say(1 / 0)", '"x', "a");
   expect(output).toBe("1\n");
   expect(stderr).toContain("'a' is a number, but this value is a bool.");
   expect(stderr).toContain("You can't divide by zero.");
@@ -36,13 +36,13 @@ test("keeps working after an error", () => {
 });
 
 test("a declaration that fails does not leave the box created", () => {
-  for (const failure of ["box a = 1 / 0", "box a as bool = 1"]) {
-    const { output, stderr } = repl(failure, "a", "box a = 2", "a");
+  for (const failure of ["box a as number = 1 / 0", "box a as bool = 1"]) {
+    const { output, stderr } = repl(failure, "a", "box a as number = 2", "a");
     expect(stderr).toContain("I can't find anything called 'a'.");
     expect(output).toBe("2\n");
   }
 });
 
 test("ask reads its answer from the same input", () => {
-  expect(repl('box name = ask("Name? ")', "Ana", "name").output).toBe('Name? "Ana"\n');
+  expect(repl('box name as string = ask("Name? ")', "Ana", "name").output).toBe('Name? "Ana"\n');
 });

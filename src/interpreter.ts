@@ -21,9 +21,10 @@ import { hasItem, isSealed, sealedCopy, toText, withoutNoise, type Value } from 
 // Cuántas llamadas puede haber una adentro de otra.
 const MAX_CALLS = 1000;
 
-// Aviso de que se ejecutó un return, con el valor que devuelve. Corta los
-// bloques y bucles que haya en el medio hasta llegar a la llamada.
-type Returned = { value: Value | undefined };
+// Aviso de que se ejecutó un stop o un return, que corta los bloques que haya en
+// el medio. Un stop llega hasta el while más cercano. Un return, hasta la llamada,
+// con el valor que devuelve.
+type Interruption = { kind: "Stop" } | { kind: "Return"; value: Value | undefined };
 
 // Recorre el AST y hace lo que dice cada nodo. No revisa los tipos ni los
 // nombres: de eso ya se encargó el type checker antes de ejecutar.
@@ -48,8 +49,8 @@ export class Interpreter {
 
   // --- Instrucciones ---
 
-  // Ejecuta una instrucción. Solo da un resultado si se encontró un return.
-  private execute(statement: Statement): Returned | undefined {
+  // Ejecuta una instrucción. Solo da un resultado si se encontró un stop o un return.
+  private execute(statement: Statement): Interruption | undefined {
     switch (statement.kind) {
       case "Declare": {
         const value = this.evaluate(statement.value);
@@ -71,16 +72,19 @@ export class Interpreter {
         return statement.otherwise && this.block(statement.otherwise);
       case "While":
         while (this.evaluate(statement.condition)) {
-          const returned = this.block(statement.body);
-          if (returned) return returned;
+          const interruption = this.block(statement.body);
+          if (interruption?.kind === "Stop") return undefined;
+          if (interruption) return interruption;
         }
         return undefined;
+      case "Stop":
+        return { kind: "Stop" };
       case "ForIn":
         return this.forIn(statement);
       case "ForRange":
         return this.forRange(statement);
       case "Return":
-        return { value: statement.value && this.evaluate(statement.value) };
+        return { kind: "Return", value: statement.value && this.evaluate(statement.value) };
       case "ExpressionStatement":
         this.evaluate(statement.expression);
         return undefined;
@@ -89,14 +93,14 @@ export class Interpreter {
 
   // Ejecuta un bloque. Lo que se declara adentro deja de existir al terminar.
   // before son las variables con las que empieza, como la de un for.
-  private block(statements: Statement[], before = this.environment): Returned | undefined {
+  private block(statements: Statement[], before = this.environment): Interruption | undefined {
     const outside = this.environment;
     this.environment = before;
     try {
       this.reserveFunctions(statements);
       for (const statement of statements) {
-        const returned = this.execute(statement);
-        if (returned) return returned;
+        const interruption = this.execute(statement);
+        if (interruption) return interruption;
       }
       return undefined;
     } finally {
@@ -142,23 +146,23 @@ export class Interpreter {
     }
   }
 
-  private forIn(node: StatementOf<"ForIn">): Returned | undefined {
+  private forIn(node: StatementOf<"ForIn">): Interruption | undefined {
     const iterable = this.evaluate(node.iterable) as Value[] | Map<string, Value>;
     // Se recorre una copia, para que el bucle termine aunque adentro se agreguen valores.
     const items = iterable instanceof Map ? [...iterable.keys()] : [...iterable];
     for (const item of items) {
-      const returned = this.block(node.body, new Environment(node.name, item, this.environment));
-      if (returned) return returned;
+      const interruption = this.block(node.body, new Environment(node.name, item, this.environment));
+      if (interruption) return interruption;
     }
     return undefined;
   }
 
-  private forRange(node: StatementOf<"ForRange">): Returned | undefined {
+  private forRange(node: StatementOf<"ForRange">): Interruption | undefined {
     const from = this.wholeNumber(node.from);
     const to = this.wholeNumber(node.to);
     for (let number = from; number <= to; number++) {
-      const returned = this.block(node.body, new Environment(node.name, number, this.environment));
-      if (returned) return returned;
+      const interruption = this.block(node.body, new Environment(node.name, number, this.environment));
+      if (interruption) return interruption;
     }
     return undefined;
   }
@@ -288,7 +292,8 @@ export class Interpreter {
 
     this.openCalls++;
     try {
-      return this.block(fn.body, environment)?.value;
+      const interruption = this.block(fn.body, environment);
+      return interruption?.kind === "Return" ? interruption.value : undefined;
     } catch (error) {
       // Con expresiones muy anidadas, JavaScript se queda sin lugar antes del límite.
       if (error instanceof RangeError && error.message.includes("call stack")) {

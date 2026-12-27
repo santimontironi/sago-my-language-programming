@@ -28,6 +28,9 @@ export class Checker {
   // La función que se está revisando, para saber qué puede devolver un return.
   private currentFunction: StatementOf<"FnDeclare"> | undefined;
 
+  // El bucle más cercano que se está revisando, para saber si puede haber un stop.
+  private currentLoop: "while" | "for" | undefined;
+
   constructor(declared = new Map<string, Declared>()) {
     this.scopes = [declared];
   }
@@ -74,10 +77,13 @@ export class Checker {
         break;
       case "While":
         this.condition(statement.condition);
-        this.block(statement.body);
+        this.loop("while", statement.body);
+        break;
+      case "Stop":
+        this.stopStatement(statement);
         break;
       case "ForIn":
-        this.block(statement.body, () => {
+        this.loop("for", statement.body, () => {
           const type = this.itemType(statement.iterable);
           this.define(statement.name, { kind: "variable", type, sealed: false }, statement);
         });
@@ -85,7 +91,7 @@ export class Checker {
       case "ForRange":
         this.expectNumber(statement.from, "..");
         this.expectNumber(statement.to, "..");
-        this.block(statement.body, () => {
+        this.loop("for", statement.body, () => {
           this.define(statement.name, { kind: "variable", type: numberType, sealed: false }, statement);
         });
         break;
@@ -109,22 +115,40 @@ export class Checker {
     this.scopes.pop();
   }
 
+  // Revisa el bloque de un bucle.
+  private loop(kind: "while" | "for", body: Statement[], prepare?: () => void): void {
+    const outerLoop = this.currentLoop;
+    this.currentLoop = kind;
+    this.block(body, prepare);
+    this.currentLoop = outerLoop;
+  }
+
+  private stopStatement(node: StatementOf<"Stop">): void {
+    if (this.currentLoop === "for") throw typeError("'stop' can't end a 'for', only a 'while'.", node);
+    if (!this.currentLoop) throw typeError("'stop' only works inside a 'while'.", node);
+  }
+
   private declare(node: StatementOf<"Declare">): void {
     const valueType = this.typeOf(node.value, node.type);
-    const type = node.type ?? valueType;
-    this.define(node.name, { kind: "variable", type, sealed: node.sealed }, node);
-    if (!sameType(type, valueType)) throw this.wrongValue(node.name, type, valueType, node.value);
+    this.define(node.name, { kind: "variable", type: node.type, sealed: node.sealed }, node);
+    if (!sameType(node.type, valueType)) {
+      throw this.wrongValue(node.name, node.type, valueType, node.value);
+    }
   }
 
   private fnDeclare(node: StatementOf<"FnDeclare">): void {
     const outerFunction = this.currentFunction;
+    const outerLoop = this.currentLoop;
     this.currentFunction = node;
+    // Un stop no puede cortar un bucle que está afuera de la función.
+    this.currentLoop = undefined;
     this.block(node.body, () => {
       for (const param of node.params) {
         this.define(param.name, { kind: "variable", type: param.type, sealed: false }, param);
       }
     });
     this.currentFunction = outerFunction;
+    this.currentLoop = outerLoop;
 
     if (node.returns && !alwaysReturns(node.body)) {
       throw typeError(

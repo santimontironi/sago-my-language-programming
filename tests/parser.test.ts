@@ -54,30 +54,30 @@ function errorOf(source: string): SagoError {
 }
 
 test("builds the tree of a declaration", () => {
-  expect(parseSource("box age = 20 + 1")).toEqual([
+  expect(parseSource("box age as number = 20 + 1")).toEqual([
     {
       kind: "Declare",
       name: "age",
       sealed: false,
-      type: undefined,
+      type: { kind: "Simple", name: "number" },
       line: 1,
       column: 1,
-      length: 16,
+      length: 26,
       value: {
         kind: "Binary",
         operator: "+",
         line: 1,
-        column: 11,
+        column: 21,
         length: 6,
-        left: { kind: "Literal", value: 20, line: 1, column: 11, length: 2 },
-        right: { kind: "Literal", value: 1, line: 1, column: 16, length: 1 },
+        left: { kind: "Literal", value: 20, line: 1, column: 21, length: 2 },
+        right: { kind: "Literal", value: 1, line: 1, column: 26, length: 1 },
       },
     },
   ]);
 });
 
 test("tells seal and box apart", () => {
-  expect(parseSource("seal ready = true")).toMatchObject([
+  expect(parseSource("seal ready as bool = true")).toMatchObject([
     { kind: "Declare", name: "ready", sealed: true, value: { kind: "Literal", value: true } },
   ]);
 });
@@ -116,7 +116,7 @@ test("reads lists and dicts, also in several lines", () => {
   expect(showSource("[\n1,\n2 + 3\n]")).toBe("[1, (2 + 3)]");
   expect(showSource("say({})")).toBe("say({})");
   expect(showSource('say({\n// ages\n"a": 1,\n\n"b": 2\n})')).toBe("say({a: 1, b: 2})");
-  expect(parseSource('box a = {\n"a": 1,\n"b": 2\n}\nsay(a)')).toHaveLength(2);
+  expect(parseSource('box a as dict of number = {\n"a": 1,\n"b": 2\n}\nsay(a)')).toHaveLength(2);
 });
 
 test("splits a text into its parts", () => {
@@ -138,7 +138,7 @@ fn f(a as number, b as list of string) as bool {
 }
 fn g() { return }
 if a { b() } else if c { d() } else { e() }
-while a { b() }
+while a { stop }
 for a in b { c() }
 for a in 1..n + 1 { c() }
 a = 1
@@ -157,7 +157,7 @@ a[0]["x"] += 2
     },
     { kind: "FnDeclare", name: "g", params: [], returns: undefined, body: [{ value: undefined }] },
     { kind: "If", otherwise: [{ kind: "If", otherwise: [{ kind: "ExpressionStatement" }] }] },
-    { kind: "While", body: [{}] },
+    { kind: "While", body: [{ kind: "Stop", line: 7, column: 11, length: 4 }] },
     { kind: "ForIn", name: "a" },
     { kind: "ForRange", from: { value: 1 }, to: { kind: "Binary" } },
     { kind: "Assign", operator: undefined, target: { kind: "Variable" } },
@@ -167,7 +167,7 @@ a[0]["x"] += 2
 
 test("reads one statement per line", () => {
   expect(parseSource("")).toEqual([]);
-  expect(parseSource("\n\nbox a = 1\n\nsay(a)\n").map((node) => node.kind)).toEqual([
+  expect(parseSource("\n\nbox a as number = 1\n\nsay(a)\n").map((node) => node.kind)).toEqual([
     "Declare",
     "ExpressionStatement",
   ]);
@@ -175,16 +175,18 @@ test("reads one statement per line", () => {
 
 test.each([
   ["box = 20", "I expected a name here, but I found '='.", 5],
-  ["box for = 20", "I expected a name here, but I found 'for'.", 5],
-  ["box age 20", "I expected '=' here, but I found '20'.", 9],
-  ["box age =", "I expected a value here, but the line ended.", 10],
-  ["box age =\nsay(1)", "I expected a value here, but the line ended.", 10],
+  ["box for as number = 20", "I expected a name here, but I found 'for'.", 5],
+  ["box age = 20", "I expected 'as' and a type here, but I found '='.", 9],
+  ["seal age = 20", "I expected 'as' and a type here, but I found '='.", 10],
+  ["box age as number 20", "I expected '=' here, but I found '20'.", 19],
+  ["box age as number =", "I expected a value here, but the line ended.", 20],
+  ["box age as number =\nsay(1)", "I expected a value here, but the line ended.", 20],
   ["box a as = 1", "I expected a type here, but I found '='.", 10],
   ["box a as list = 1", "I expected 'of' here, but I found '='.", 15],
   ["2 + * 3", "I expected a value here, but I found '*'.", 5],
   ["(2 + 3", "I expected ')' here, but the line ended.", 7],
   ["say(1 2)", "I expected ')' here, but I found '2'.", 7],
-  ["box a = 1 box b = 2", "I expected the end of the line here, but I found 'box'.", 11],
+  ["box a as number = 1 box b as number = 2", "I expected the end of the line here, but I found 'box'.", 21],
   ["if a say(1)", "I expected '{' here, but I found 'say'.", 6],
   ["if a {\nb()", "This block is missing its closing '}'.", 6],
   ["else { a() }", "This 'else' is not next to an 'if'.", 1],

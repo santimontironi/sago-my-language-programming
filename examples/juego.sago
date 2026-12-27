@@ -1,5 +1,5 @@
-seal SECRET = 7
-box guess = number(ask("Guess a number from 1 to 10: "))
+seal SECRET as number = 7
+box guess as number = number(ask("Guess a number from 1 to 10: "))
 
 while guess != SECRET {
   if guess < SECRET {

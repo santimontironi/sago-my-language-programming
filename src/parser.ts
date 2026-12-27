@@ -76,6 +76,8 @@ class Parser {
         return this.ifStatement();
       case "while":
         return this.whileStatement();
+      case "stop":
+        return { kind: "Stop", ...this.positionFrom(this.advance()) };
       case "for":
         return this.forStatement();
       case "return":
@@ -97,7 +99,8 @@ class Parser {
   private declaration(): Statement {
     const keyword = this.advance();
     const name = this.expect("Identifier", "a name").text;
-    const type = this.take("as") ? this.type() : undefined;
+    this.expect("as", "'as' and a type");
+    const type = this.type();
     this.expect("=", "'='");
     const value = this.expression();
     const sealed = keyword.type === "seal";

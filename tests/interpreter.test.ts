@@ -55,7 +55,7 @@ test("does not solve the right side of 'and' and 'or' when it is not needed", ()
 test("shows texts, escapes and variables inside a text", () => {
   expect(run('say("a" + "b")').output).toBe("ab\n");
   expect(run(String.raw`say("1\t2\n\"3\" \\ \{x\}")`).output).toBe('1\t2\n"3" \\ {x}\n');
-  expect(run('box age = 20\nsay("You are {age}, soon {age + 1}!")').output).toBe(
+  expect(run('box age as number = 20\nsay("You are {age}, soon {age + 1}!")').output).toBe(
     "You are 20, soon 21!\n",
   );
 });
@@ -67,57 +67,68 @@ test("shows lists and dicts", () => {
 });
 
 test("changes the value of a box", () => {
-  expect(run("box a = 10\na = 6\na += 4\na -= 1\na *= 4\na /= 6\nsay(a)").output).toBe("6\n");
-  expect(run('box a = "x"\na += "y"\nsay(a)').output).toBe("xy\n");
+  expect(run("box a as number = 10\na = 6\na += 4\na -= 1\na *= 4\na /= 6\nsay(a)").output).toBe("6\n");
+  expect(run('box a as string = "x"\na += "y"\nsay(a)').output).toBe("xy\n");
 });
 
 test("changes the content of lists and dicts", () => {
-  expect(run('box a = [[1], [2]]\na[1][0] += 5\nsay(a)').output).toBe("[[1], [7]]\n");
-  expect(run('box a = {"x": 1}\na["y"] = 2\na["x"] *= 3\nsay(a)').output).toBe(
+  expect(run('box a as list of list of number = [[1], [2]]\na[1][0] += 5\nsay(a)').output).toBe("[[1], [7]]\n");
+  expect(run('box a as dict of number = {"x": 1}\na["y"] = 2\na["x"] *= 3\nsay(a)').output).toBe(
     '{"x": 3, "y": 2}\n',
   );
 });
 
 test("shares lists between boxes", () => {
-  expect(run("box a = [1]\nbox b = a\nadd(b, 2)\nsay(a)").output).toBe("[1, 2]\n");
+  expect(run("box a as list of number = [1]\nbox b as list of number = a\nadd(b, 2)\nsay(a)").output).toBe("[1, 2]\n");
 });
 
 test("a seal keeps its own copy, which can't change through another name", () => {
-  expect(run("box a = [1]\nseal b = a\nadd(a, 2)\nsay(a)\nsay(b)").output).toBe("[1, 2]\n[1]\n");
+  expect(run("box a as list of number = [1]\nseal b as list of number = a\nadd(a, 2)\nsay(a)\nsay(b)").output).toBe("[1, 2]\n[1]\n");
   const attempts = ["add(b, 2)", "remove(b, 0)", "b[0] = 2"];
   for (const attempt of attempts) {
-    expect(run(`seal a = [1]\nbox b = a\n${attempt}`).error).toMatchObject({
+    expect(run(`seal a as list of number = [1]\nbox b as list of number = a\n${attempt}`).error).toMatchObject({
       message: "This list is sealed, so its content can't change.", line: 3,
     });
   }
-  expect(run('seal a = [{"x": 1}]\nbox b = a[0]\nb["x"] = 2').error?.message).toBe(
+  expect(run('seal a as list of dict of number = [{"x": 1}]\nbox b as dict of number = a[0]\nb["x"] = 2').error?.message).toBe(
     "This dict is sealed, so its content can't change.",
   );
 });
 
 test("chooses the right branch of an if", () => {
   const program = (n: number) =>
-    `box n = ${n}\nif n > 5 {\n say("big")\n} else if n > 2 {\n say("mid")\n} else {\n say("small")\n}`;
+    `box n as number = ${n}\nif n > 5 {\n say("big")\n} else if n > 2 {\n say("mid")\n} else {\n say("small")\n}`;
   expect(run(program(9)).output).toBe("big\n");
   expect(run(program(4)).output).toBe("mid\n");
   expect(run(program(1)).output).toBe("small\n");
 });
 
 test("repeats with while and for", () => {
-  expect(run("box a = 2\nwhile a > 0 {\n say(a)\n a -= 1\n}").output).toBe("2\n1\n");
+  expect(run("box a as number = 2\nwhile a > 0 {\n say(a)\n a -= 1\n}").output).toBe("2\n1\n");
   expect(run("for a in 1..3 { say(a) }").output).toBe("1\n2\n3\n");
   expect(run("for a in 3..1 { say(a) }").output).toBe("");
   expect(run('for a in ["x", "y"] { say(a) }').output).toBe("x\ny\n");
   expect(run('for a in {"x": 1, "y": 2} { say(a) }').output).toBe("x\ny\n");
 });
 
+test("stop ends only the nearest while", () => {
+  expect(run('while true {\n say("a")\n if true { stop }\n say("b")\n}\nsay("c")').output).toBe("a\nc\n");
+  expect(
+    run('box a as number = 0\nwhile a < 2 {\n a += 1\n while true { stop }\n say(a)\n}').output,
+  ).toBe("1\n2\n");
+  expect(run('for a in 1..2 {\n while true { stop }\n say(a)\n}').output).toBe("1\n2\n");
+  expect(
+    run("fn f() as number {\n while true { stop }\n return 5\n}\nsay(f())").output,
+  ).toBe("5\n");
+});
+
 test("a for ends even if its list grows", () => {
-  expect(run("box a = [1, 2]\nfor n in a { add(a, n) }\nsay(a)").output).toBe("[1, 2, 1, 2]\n");
+  expect(run("box a as list of number = [1, 2]\nfor n in a { add(a, n) }\nsay(a)").output).toBe("[1, 2, 1, 2]\n");
 });
 
 test("each block has its own boxes", () => {
-  expect(run("box a = 1\nif true {\n box a = a + 1\n say(a)\n}\nsay(a)").output).toBe("2\n1\n");
-  expect(run("box a = 1\nif true { a = 5 }\nsay(a)").output).toBe("5\n");
+  expect(run("box a as number = 1\nif true {\n box a as number = a + 1\n say(a)\n}\nsay(a)").output).toBe("2\n1\n");
+  expect(run("box a as number = 1\nif true { a = 5 }\nsay(a)").output).toBe("5\n");
 });
 
 test("calls functions with values, return and recursion", () => {
@@ -135,10 +146,10 @@ test("return leaves the loops around it", () => {
 });
 
 test("functions use the variables from where they were declared", () => {
-  expect(run("box total = 0\nfn sum(n as number) { total += n }\nsum(2)\nsum(3)\nsay(total)").output).toBe("5\n");
+  expect(run("box total as number = 0\nfn sum(n as number) { total += n }\nsum(2)\nsum(3)\nsay(total)").output).toBe("5\n");
   // El "a" que se declara después de la función es otro, aunque se llame igual.
   expect(
-    run('box a = 1\nif true {\n fn show() { say(a + 1) }\n box a = "x"\n show()\n}').output,
+    run('box a as number = 1\nif true {\n fn show() { say(a + 1) }\n box a as string = "x"\n show()\n}').output,
   ).toBe("2\n");
 });
 
@@ -153,13 +164,13 @@ test("does not call a function before the line that declares it", () => {
 });
 
 test("uses the built-in functions", () => {
-  expect(run('box name = ask("Name? ")\nsay("Hi {name}")', ["Añá"]).output).toBe("Name? Hi Añá\n");
+  expect(run('box name as string = ask("Name? ")\nsay("Hi {name}")', ["Añá"]).output).toBe("Name? Hi Añá\n");
   expect(run('say(number(" -3.5 ") + 1)\nsay(string(20) + "1")').output).toBe("-2.5\n201\n");
   expect(run('say(len("año😀"))\nsay(len([1, 2]))\nsay(len({"a": 1}))').output).toBe("4\n2\n1\n");
-  expect(run('box a = {"x": 1}\nsay(has(a, "x"))\nremove(a, "x")\nsay(has(a, "x"))').output).toBe(
+  expect(run('box a as dict of number = {"x": 1}\nsay(has(a, "x"))\nremove(a, "x")\nsay(has(a, "x"))').output).toBe(
     "true\nfalse\n",
   );
-  expect(run("box a = [1, 2]\nremove(a, 0)\nadd(a, 3)\nsay(a)").output).toBe("[2, 3]\n");
+  expect(run("box a as list of number = [1, 2]\nremove(a, 0)\nadd(a, 3)\nsay(a)").output).toBe("[2, 3]\n");
 });
 
 test("shows decimals without JavaScript's rounding noise", () => {
@@ -172,11 +183,11 @@ test("shows decimals without JavaScript's rounding noise", () => {
 });
 
 test("numbers that look the same are the same", () => {
-  const source = "box a = 0.1 + 0.2\nsay(a == 0.3)\nsay(a != 0.3)\nsay(a <= 0.3)\nsay(a > 0.3)\nsay(0.3 == 0.31)";
+  const source = "box a as number = 0.1 + 0.2\nsay(a == 0.3)\nsay(a != 0.3)\nsay(a <= 0.3)\nsay(a > 0.3)\nsay(0.3 == 0.31)";
   expect(run(source).output).toBe("true\nfalse\ntrue\nfalse\nfalse\n");
   // (0.7 + 0.1) * 10 da 7.999999999999999, que se muestra como 8.
   expect(run("for a in 8..(0.7 + 0.1) * 10 { say(a) }").output).toBe("8\n");
-  const list = "box a = [0, 0, 0, 0, 0, 0, 0, 0, 1]\nbox i = (0.7 + 0.1) * 10";
+  const list = "box a as list of number = [0, 0, 0, 0, 0, 0, 0, 0, 1]\nbox i as number = (0.7 + 0.1) * 10";
   expect(run(`${list}\na[i] += 4\nsay(a[i])\nremove(a, i)\nsay(len(a))`).output).toBe("5\n8\n");
 });
 
@@ -212,7 +223,7 @@ test.each([
 });
 
 test("assigning a list position that does not exist is an error", () => {
-  expect(run("box a = [1]\na[1] = 2").error).toMatchObject({
+  expect(run("box a as list of number = [1]\na[1] = 2").error).toMatchObject({
     message: "This list has 1 item, so position 1 doesn't exist.", line: 2, length: 4,
   });
 });
