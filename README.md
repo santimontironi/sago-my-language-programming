@@ -36,7 +36,7 @@ Luis needs more practice
 Necesitás [Node.js](https://nodejs.org) 22 o más nuevo y este comando:
 
 ```
-npm install -g sago
+npm install -g sago-lang
 ```
 
 Para usarlo desde el repositorio:

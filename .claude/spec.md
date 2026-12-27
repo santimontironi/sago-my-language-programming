@@ -11,7 +11,7 @@ Los puntos marcados con **[P]** son propuestas que todavía hay que confirmar. H
 | Dependencias en producción | Ninguna. El lexer y el parser se escriben a mano |
 | Tests | Vitest |
 | Compilación | `tsc` |
-| Distribución v0.1 | npm: `npm install -g sago` |
+| Distribución v0.1 | npm: `npm install -g sago-lang`. El comando es `sago`; npm rechaza ese nombre para el paquete porque se parece a `s-ago` |
 | Distribución posterior | Ejecutable con `bun build --compile` y script de instalación |
 
 El proyecto no usa base de datos. Sus modelos son los tokens, el AST y los valores en ejecución (secciones 4, 6 y 7).

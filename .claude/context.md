@@ -96,7 +96,7 @@ Sirven para decidir cuando aparezca una duda:
 | Agrandar el alcance y no terminar | La lista de "fuera de la v0.1" se respeta |
 | Que el parser se vuelva complejo | Gramática escrita en el spec antes de programar y tests por cada regla |
 | Choque de nombre: en PyPI ya existe una herramienta `sago` que usa el mismo comando | Se acepta: solo afecta a quien tenga las dos instaladas |
-| Que el nombre `sago` se ocupe en npm (estaba libre el 23/12/2026) | Publicar pronto una primera versión funcional |
+| npm no acepta el nombre `sago`, porque ya existe `s-ago` | El paquete se llama `sago-lang`. El lenguaje y el comando siguen siendo `sago` |
 
 ## 11. Cuándo está terminada la v0.1
 
