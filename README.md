@@ -77,7 +77,13 @@ say("Hello {name}")
 
 ## Colores en VS Code
 
-La carpeta `vscode` tiene una extensión que pinta los archivos `.sago`. Todavía no está en la tienda de VS Code, pero se puede instalar desde el repositorio:
+La extensión [Sago](https://marketplace.visualstudio.com/items?itemName=SantiagoMontironi.sago) pinta los archivos `.sago`. Para instalarla, buscá "Sago" en el panel de extensiones de VS Code o ejecutá:
+
+```
+code --install-extension SantiagoMontironi.sago
+```
+
+Su código está en la carpeta `vscode`. Para probar un cambio antes de publicarlo:
 
 ```
 cd vscode
