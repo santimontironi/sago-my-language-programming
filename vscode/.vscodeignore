@@ -1,0 +1,4 @@
+core/cli/**
+core/interpreter.js
+core/environment.js
+*.vsix

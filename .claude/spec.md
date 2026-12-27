@@ -43,7 +43,7 @@ sago/
 │       └── repl.ts      consola interactiva
 ├── tests/
 ├── examples/            programas .sago
-└── vscode/              extensión de VS Code: colores para los archivos .sago
+└── vscode/              extensión de VS Code: colores, errores mientras se escribe y snippets
 ```
 
 **Regla de dependencias:** todo lo que está fuera de `cli/` no usa Node directamente. La entrada y la salida se reciben por una interfaz, para poder testear sin consola y reutilizar el núcleo en un playground web:
@@ -387,11 +387,20 @@ Nunca se muestra un error interno de JavaScript a quien usa Sago.
 
 **Lectura de la consola:** `ask` lee de forma síncrona. Con teclado, un hilo aparte lee la consola y el programa espera, porque `readSync` rompe las tildes en Windows. Si la entrada no es una consola, se usa `readSync`. La consola interactiva usa el mismo lector.
 
-## 12. Tests
+## 12. Extensión de VS Code
+
+- **Colores:** pinta las palabras clave, los tipos, los textos y las funciones incluidas.
+- **Errores mientras se escribe:** cada vez que cambia un archivo `.sago`, lo revisan el lexer, el parser y el type checker, sin ejecutarlo ni guardarlo. El error se subraya en su lugar, con el mismo mensaje y el mismo `Tip` que en la consola. Como en la consola, se muestra solo el primero: al arreglarlo aparece el siguiente. Los errores de ejecución no se muestran, porque dependen de los valores.
+- **Snippets:** al escribir una palabra como `box`, `fn` o `while` se ofrece la estructura completa, con los lugares para completar. Las variantes agregan una palabra: `ifelse`, `forrange`.
+- La extensión lleva adentro una copia compilada del núcleo (`vscode/core/`, que no se guarda en git), así que no necesita tener Sago instalado. Su versión es la misma que la del paquete de npm.
+- Está escrita en JavaScript, en un solo archivo, para no sumar dependencias. Necesita VS Code 1.100 o más nuevo.
+
+## 13. Tests
 
 - **Lexer:** cada tipo de token, posiciones y casos límite, como `1..3`, `1.5` y textos sin cerrar.
 - **Parser:** un test por cada regla de la gramática y la precedencia de operadores (`2 + 3 * 4` da `14`).
 - **Type checker:** un caso válido y uno inválido por cada regla de la sección 7, y que un programa con un error de tipos no ejecute nada.
 - **Intérprete:** scopes, acceso a variables de afuera, recursión y cada función incluida.
 - **Errores:** mensaje, línea y columna de cada caso de la sección 10.
+- **Extensión:** que pinte todas las palabras, que marque el error en su lugar y que cada snippet sea código válido.
 - **Completos:** cada archivo de `examples/` se ejecuta y se compara con su salida esperada.

@@ -75,9 +75,25 @@ box name as string = ask("What's your name? ")
 say("Hello {name}")
 ```
 
-## Colores en VS Code
+## Extensión de VS Code
 
-La extensión [Sago](https://marketplace.visualstudio.com/items?itemName=SantiagoMontironi.sago) pinta los archivos `.sago`. Para instalarla, buscá "Sago" en el panel de extensiones de VS Code o ejecutá:
+La extensión [Sago](https://marketplace.visualstudio.com/items?itemName=SantiagoMontironi.sago) hace tres cosas con los archivos `.sago`:
+
+- **Pinta el código.**
+- **Marca los errores mientras escribís**, sin guardar ni ejecutar, con el mismo mensaje y la misma sugerencia que la consola. Muestra de a uno: al arreglarlo aparece el siguiente. Los que dependen de los valores, como dividir por cero, aparecen recién al ejecutar.
+- **Completa estructuras (snippets):** escribí una de estas palabras, elegila en la lista y pasá de un lugar a otro con `Tab`.
+
+| Escribís | Completa |
+|---|---|
+| `box`, `seal` | Una caja o una caja sellada |
+| `list`, `dict` | Una caja con una lista o un diccionario |
+| `fn`, `fnas` | Una función, o una que devuelve un valor |
+| `if`, `ifelse` | Una condición, sin o con `else` |
+| `while` | Un bucle que se repite mientras se cumple una condición |
+| `for`, `forrange` | Un bucle que recorre una lista o diccionario, o un rango como `1..10` |
+| `say`, `ask`, `asknumber` | Mostrar un valor, o preguntar un texto o un número |
+
+Funciona sin tener Sago instalado; solo hace falta para ejecutar los programas. Para instalarla, buscá "Sago" en el panel de extensiones de VS Code o ejecutá:
 
 ```
 code --install-extension SantiagoMontironi.sago
@@ -86,6 +102,7 @@ code --install-extension SantiagoMontironi.sago
 Su código está en la carpeta `vscode`. Para probar un cambio antes de publicarlo:
 
 ```
+npm install
 cd vscode
 npx @vscode/vsce package -o sago.vsix
 code --install-extension sago.vsix
@@ -504,6 +521,10 @@ Prueba la consola interactiva, escribiendo líneas como lo haría una persona.
 | Test | Qué comprueba |
 |---|---|
 | `the VS Code extension colors '...'` | La extensión pinta todas las palabras clave y las funciones incluidas. Si se agrega una y falta en la extensión, avisa |
+| `marks the error while typing and clears it when it is fixed` | El error se marca en su lugar, con su sugerencia, y desaparece al arreglarlo o al cerrar el archivo |
+| `marks the last character when the line ended too soon` | Si falta algo al final de la línea, se marca el último carácter para que se vea |
+| `the snippet '...' is valid Sago` | Cada snippet es código que el parser acepta |
+| `the extension has the same version as Sago` | La extensión y el paquete de npm tienen la misma versión |
 
 ## Documentación del proyecto
 

@@ -38,5 +38,5 @@
 ## 6. Antes de dar una tarea por terminada
 
 - El comportamiento coincide con el spec.
-- El proyecto compila y los tests pasan, incluidos los de lo que se agregó (sección 12 del spec).
+- El proyecto compila y los tests pasan, incluidos los de lo que se agregó (sección 13 del spec).
 - No quedó código muerto ni nada que el usuario no haya aprobado.

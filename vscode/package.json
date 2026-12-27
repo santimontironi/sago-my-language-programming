@@ -1,8 +1,8 @@
 {
   "name": "sago",
   "displayName": "Sago",
-  "description": "Colors and editing help for the Sago programming language",
-  "version": "0.1.2",
+  "description": "Colors, live errors and snippets for the Sago programming language",
+  "version": "0.4.0",
   "private": true,
   "publisher": "SantiagoMontironi",
   "license": "MIT",
@@ -12,10 +12,19 @@
     "url": "https://github.com/santimontironi/sago-my-language-programming.git",
     "directory": "vscode"
   },
-  "engines": {
-    "vscode": "^1.75.0"
+  "type": "module",
+  "main": "./extension.js",
+  "scripts": {
+    "build": "tsc -p .. --outDir core",
+    "vscode:prepublish": "npm run build"
   },
-  "categories": ["Programming Languages"],
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": ["Programming Languages", "Linters", "Snippets"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": true }
+  },
   "contributes": {
     "languages": [
       {
@@ -32,6 +41,7 @@
         "scopeName": "source.sago",
         "path": "./syntaxes/sago.tmLanguage.json"
       }
-    ]
+    ],
+    "snippets": [{ "language": "sago", "path": "./snippets/sago.json" }]
   }
 }

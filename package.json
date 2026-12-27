@@ -1,6 +1,6 @@
 {
   "name": "sago-lang",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "A small typed programming language for people who are learning to code",
   "author": "Santiago Montironi",
   "type": "module",
@@ -12,7 +12,7 @@
   },
   "scripts": {
     "build": "tsc",
-    "pretest": "npm run build && tsc -p tests",
+    "pretest": "npm run build && npm run build --prefix vscode && tsc -p tests",
     "test": "vitest run",
     "prepublishOnly": "npm test"
   },

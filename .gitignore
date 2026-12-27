@@ -2,3 +2,4 @@ node_modules/
 dist/
 sago-logo.zip
 *.vsix
+vscode/core/

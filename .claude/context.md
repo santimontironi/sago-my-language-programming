@@ -71,7 +71,7 @@ La idea central es una metáfora: **una variable es una caja** (`box`) y **una c
 | Versión | Qué suma |
 |---|---|
 | **v0.1** | Lenguaje completo y ejecutable, con type checker: los errores de tipo aparecen antes de ejecutar. Instalación por npm. |
-| **Más adelante** | Ejecutable propio sin Node, comando de instalación y playground web. Los colores para VS Code ya están publicados; su código está en `vscode/`. |
+| **Más adelante** | Ejecutable propio sin Node, comando de instalación y playground web. La extensión de VS Code ya está publicada, con colores, errores mientras se escribe y snippets; su código está en `vscode/`. |
 
 ## 8. Principios de diseño
 
