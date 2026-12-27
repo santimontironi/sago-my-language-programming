@@ -70,7 +70,7 @@
         { "name": "constant.numeric.sago", "match": "\\b\\d+(\\.\\d+)?\\b" },
         {
           "name": "support.function.sago",
-          "match": "\\b(say|ask|number|string|len|has|add|remove)\\b(?=\\s*\\()"
+          "match": "\\b(say|ask|number|string|len|has|add|remove|random|round|upper|lower)\\b(?=\\s*\\()"
         },
         { "name": "entity.name.function.sago", "match": "\\b[A-Za-z_][A-Za-z0-9_]*(?=\\s*\\()" },
         { "name": "variable.other.sago", "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b" },
